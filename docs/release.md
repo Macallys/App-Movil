@@ -11,12 +11,12 @@ No contiene contraseñas, tokens ni la URL real del servidor.
 
 ## Versión
 
-`pubspec.yaml` declara `0.1.0+1`. Es la versión inicial de la entrega académica.
+`pubspec.yaml` declara `0.2.0+2`. Esta entrega incorpora el acceso a un área existente para configurar sus umbrales.
 
 Flutter la traduce así:
 
-- `versionName` = `0.1.0`
-- `versionCode` = `1`
+- `versionName` = `0.2.0`
+- `versionCode` = `2`
 
 Gradle usa `flutter.versionName` y `flutter.versionCode`. No hay otra versión escrita en el manifiesto.
 
