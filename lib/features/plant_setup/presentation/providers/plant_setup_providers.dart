@@ -6,6 +6,7 @@ import '../../../session/presentation/providers/session_providers.dart';
 import '../../application/use_cases/configure_thresholds.dart';
 import '../../application/use_cases/create_area.dart';
 import '../../application/use_cases/get_area_setup.dart';
+import '../../application/use_cases/list_areas.dart';
 import '../../application/use_cases/list_devices.dart';
 import '../../application/use_cases/register_device.dart';
 import '../../application/use_cases/revoke_device.dart';
@@ -18,6 +19,7 @@ import '../../data/mappers/device_mapper.dart';
 import '../../data/mappers/industrial_area_mapper.dart';
 import '../../data/repositories/plant_setup_repository_impl.dart';
 import '../../domain/entities/area_setup.dart';
+import '../../domain/entities/area_summary.dart';
 import '../../domain/entities/area_thresholds.dart';
 import '../../domain/entities/device.dart';
 import '../../domain/entities/device_association.dart';
@@ -29,6 +31,7 @@ part '../controllers/configure_thresholds_controller.dart';
 part '../controllers/device_inventory_controller.dart';
 part '../controllers/device_registration_controller.dart';
 part '../controllers/industrial_area_controller.dart';
+part '../controllers/plant_areas_controller.dart';
 part '../controllers/update_area_controller.dart';
 
 final plantSetupRemoteDataSourceProvider = Provider<PlantSetupRemoteDataSource>(
@@ -72,6 +75,10 @@ final listDevicesUseCaseProvider = Provider<ListDevices>((ref) {
   return ListDevices(ref.watch(plantSetupRepositoryProvider));
 });
 
+final listAreasUseCaseProvider = Provider<ListAreas>((ref) {
+  return ListAreas(ref.watch(plantSetupRepositoryProvider));
+});
+
 final revokeDeviceUseCaseProvider = Provider<RevokeDevice>((ref) {
   return RevokeDevice(ref.watch(plantSetupRepositoryProvider));
 });
@@ -99,6 +106,11 @@ final configureThresholdsControllerProvider =
 final deviceRegistrationControllerProvider =
     NotifierProvider<DeviceRegistrationController, DeviceRegistrationState>(
       DeviceRegistrationController.new,
+    );
+
+final plantAreasControllerProvider =
+    NotifierProvider<PlantAreasController, PlantAreasState>(
+      PlantAreasController.new,
     );
 
 final deviceInventoryControllerProvider =

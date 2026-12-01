@@ -13,6 +13,7 @@ import 'package:safeplant_mobile/features/plant_setup/domain/entities/issued_dev
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_revocation.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_association.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/industrial_area.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summary.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/repositories/plant_setup_repository.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/register_device_page.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/providers/plant_setup_providers.dart';
@@ -178,6 +179,11 @@ class _Pending extends RegisterDevice {
 }
 
 class _IdleRepository implements PlantSetupRepository {
+  @override
+  Future<Result<List<AreaSummary>>> listAreas() {
+    throw UnimplementedError();
+  }
+
   @override
   Future<Result<IndustrialArea>> createArea({
     required String name,

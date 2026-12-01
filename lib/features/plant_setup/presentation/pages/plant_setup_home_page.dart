@@ -1,14 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../domain/entities/area_summary.dart';
+import '../providers/plant_setup_providers.dart';
 
-class PlantSetupHomePage extends StatelessWidget {
+class PlantSetupHomePage extends ConsumerStatefulWidget {
   const PlantSetupHomePage({super.key});
 
   @override
+  ConsumerState<PlantSetupHomePage> createState() => _PlantSetupHomePageState();
+}
+
+class _PlantSetupHomePageState extends ConsumerState<PlantSetupHomePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(plantAreasControllerProvider.notifier).load();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final areas = ref.watch(plantAreasControllerProvider);
     return ListView(
       key: const Key('plantSetupHome'),
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -31,6 +52,86 @@ class PlantSetupHomePage extends StatelessWidget {
           icon: const Icon(Icons.devices_outlined),
           label: const Text('Inventario de dispositivos'),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Áreas', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.sm),
+        _AreasSection(
+          state: areas,
+          onRetry: () {
+            ref.read(plantAreasControllerProvider.notifier).load();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _AreasSection extends StatelessWidget {
+  const _AreasSection({required this.state, required this.onRetry});
+
+  final PlantAreasState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state) {
+      PlantAreasInitial() || PlantAreasLoading() => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      PlantAreasEmpty() => const Text('No hay áreas.'),
+      PlantAreasNetworkError() => _AreasMessage(
+        'No se pudo conectar con el servidor.',
+        onRetry: onRetry,
+      ),
+      PlantAreasFailure() => _AreasMessage(
+        'No se pudo completar la solicitud.',
+        onRetry: onRetry,
+      ),
+      PlantAreasData(:final areas) => Column(
+        children: [
+          for (final area in areas) ...[
+            _AreaTile(area: area),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
+    };
+  }
+}
+
+class _AreaTile extends StatelessWidget {
+  const _AreaTile({required this.area});
+
+  final AreaSummary area;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(area.name),
+        subtitle: const Text('Ver umbrales y dispositivos'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(RouteNames.areaSetup(area.id)),
+      ),
+    );
+  }
+}
+
+class _AreasMessage extends StatelessWidget {
+  const _AreasMessage(this.message, {required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message, style: const TextStyle(color: AppColors.red)),
+        const SizedBox(height: AppSpacing.sm),
+        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
       ],
     );
   }

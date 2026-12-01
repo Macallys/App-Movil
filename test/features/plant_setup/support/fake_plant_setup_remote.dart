@@ -3,6 +3,7 @@ import 'package:safeplant_mobile/core/network/api_client.dart';
 import 'package:safeplant_mobile/core/network/api_exception.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/datasources/plant_setup_remote_data_source.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/area_setup_dto.dart';
+import 'package:safeplant_mobile/features/plant_setup/data/dtos/area_summary_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/area_thresholds_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/device_association_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/industrial_area_dto.dart';
@@ -29,6 +30,8 @@ class FakePlantSetupRemote extends PlantSetupRemoteDataSource {
     this.devicesError,
     this.revocation,
     this.revokeError,
+    this.areas,
+    this.areasError,
   }) : super(ApiClient(dio: Dio()));
 
   final IndustrialAreaDto? created;
@@ -47,6 +50,8 @@ class FakePlantSetupRemote extends PlantSetupRemoteDataSource {
   final ApiException? devicesError;
   final RevokeDeviceResponseDto? revocation;
   final ApiException? revokeError;
+  final AreaSummaryListDto? areas;
+  final ApiException? areasError;
 
   @override
   Future<IndustrialAreaDto> createArea({
@@ -72,6 +77,15 @@ class FakePlantSetupRemote extends PlantSetupRemoteDataSource {
     }
     return updated ??
         IndustrialAreaDto(id: areaId, name: name, location: location);
+  }
+
+  @override
+  Future<AreaSummaryListDto> listAreas() async {
+    final error = areasError;
+    if (error != null) {
+      throw error;
+    }
+    return areas!;
   }
 
   @override

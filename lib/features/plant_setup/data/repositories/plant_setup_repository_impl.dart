@@ -2,6 +2,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../domain/entities/area_setup.dart';
+import '../../domain/entities/area_summary.dart';
 import '../../domain/entities/area_thresholds.dart';
 import '../../domain/entities/device.dart';
 import '../../domain/entities/device_association.dart';
@@ -61,6 +62,22 @@ class PlantSetupRepositoryImpl implements PlantSetupRepository {
         location: location,
       );
       return Success(areaMapper.toEntity(dto));
+    } on ApiException catch (error) {
+      return FailureResult(_map(error));
+    } on FormatException {
+      return const FailureResult(UnknownFailure());
+    }
+  }
+
+  @override
+  @override
+  Future<Result<List<AreaSummary>>> listAreas() async {
+    try {
+      final dto = await remote.listAreas();
+      return Success([
+        for (final item in dto.items)
+          AreaSummary(id: item.areaId, name: item.name),
+      ]);
     } on ApiException catch (error) {
       return FailureResult(_map(error));
     } on FormatException {

@@ -5,6 +5,7 @@ import 'package:safeplant_mobile/features/plant_setup/application/use_cases/crea
 import 'package:safeplant_mobile/features/plant_setup/application/use_cases/get_area_setup.dart';
 import 'package:safeplant_mobile/features/plant_setup/application/use_cases/update_area.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_setup.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summary.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_thresholds.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/issued_device.dart';
@@ -112,6 +113,11 @@ AreaSetup _setup() {
 }
 
 class _Repository implements PlantSetupRepository {
+  @override
+  Future<Result<List<AreaSummary>>> listAreas() {
+    throw UnimplementedError();
+  }
+
   _Repository({
     this.createResult,
     this.updateResult,

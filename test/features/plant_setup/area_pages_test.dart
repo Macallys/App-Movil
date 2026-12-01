@@ -14,6 +14,7 @@ import 'package:safeplant_mobile/features/plant_setup/domain/entities/issued_dev
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_revocation.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_association.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/industrial_area.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summary.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/repositories/plant_setup_repository.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/area_setup_page.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/create_area_page.dart';
@@ -198,6 +199,11 @@ class _FixedSetup extends GetAreaSetup {
 }
 
 class _IdleRepository implements PlantSetupRepository {
+  @override
+  Future<Result<List<AreaSummary>>> listAreas() {
+    throw UnimplementedError();
+  }
+
   @override
   Future<Result<IndustrialArea>> createArea({
     required String name,

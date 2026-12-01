@@ -1,5 +1,6 @@
 import '../../../../core/error/result.dart';
 import '../entities/area_setup.dart';
+import '../entities/area_summary.dart';
 import '../entities/area_thresholds.dart';
 import '../entities/device.dart';
 import '../entities/device_association.dart';
@@ -18,6 +19,8 @@ abstract class PlantSetupRepository {
     required String name,
     required String location,
   });
+
+  Future<Result<List<AreaSummary>>> listAreas();
 
   Future<Result<AreaSetup>> getAreaSetup({required String areaId});
 

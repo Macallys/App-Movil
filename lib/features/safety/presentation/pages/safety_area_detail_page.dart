@@ -107,6 +107,13 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
                 child: const Text('Alertas de esta área'),
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton(
+              onPressed: () {
+                context.push(RouteNames.areaSetup(area.areaId));
+              },
+              child: const Text('Configurar umbrales'),
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Últimas lecturas',

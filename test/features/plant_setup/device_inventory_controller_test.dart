@@ -11,6 +11,7 @@ import 'package:safeplant_mobile/features/plant_setup/domain/entities/issued_dev
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_association.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_revocation.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/industrial_area.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summary.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/repositories/plant_setup_repository.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/providers/plant_setup_providers.dart';
 
@@ -155,6 +156,11 @@ Device _other() {
 }
 
 class _Repository implements PlantSetupRepository {
+  @override
+  Future<Result<List<AreaSummary>>> listAreas() {
+    throw UnimplementedError();
+  }
+
   Completer<Result<List<Device>>> list = Completer<Result<List<Device>>>();
   Completer<Result<DeviceRevocation>> revoke =
       Completer<Result<DeviceRevocation>>();

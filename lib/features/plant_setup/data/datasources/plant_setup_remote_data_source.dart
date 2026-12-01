@@ -2,6 +2,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../domain/entities/area_setup.dart';
 import '../dtos/area_setup_dto.dart';
+import '../dtos/area_summary_dto.dart';
 import '../dtos/area_thresholds_dto.dart';
 import '../dtos/associate_device_request_dto.dart';
 import '../dtos/configure_thresholds_request_dto.dart';
@@ -144,6 +145,17 @@ class PlantSetupRemoteDataSource {
       );
     }
     return RevokeDeviceResponseDto.fromJson(response.body);
+  }
+
+  Future<AreaSummaryListDto> listAreas() async {
+    final response = await _client.getJson('/api/v1/areas/operational-status');
+    if (response.statusCode != 200) {
+      throw ApiException(
+        message: 'Unexpected response',
+        statusCode: response.statusCode,
+      );
+    }
+    return AreaSummaryListDto.fromJson(response.body);
   }
 
   Future<AreaSetupDto> getAreaSetup({required String areaId}) async {

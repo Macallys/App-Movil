@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:safeplant_mobile/core/error/failure.dart';
 import 'package:safeplant_mobile/core/error/result.dart';
 import 'package:safeplant_mobile/core/network/api_exception.dart';
+import 'package:safeplant_mobile/features/plant_setup/data/dtos/area_summary_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/area_thresholds_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/device_association_dto.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/dtos/device_dto.dart';
@@ -16,6 +17,7 @@ import 'package:safeplant_mobile/features/plant_setup/data/mappers/device_mapper
 import 'package:safeplant_mobile/features/plant_setup/data/mappers/industrial_area_mapper.dart';
 import 'package:safeplant_mobile/features/plant_setup/data/repositories/plant_setup_repository_impl.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_setup.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summary.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_thresholds.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device.dart';
 import 'package:safeplant_mobile/features/plant_setup/domain/entities/device_association.dart';
@@ -258,7 +260,10 @@ void main() {
       kind: DeviceKind.sensor,
     );
 
-    expect((result as FailureResult<IssuedDevice>).failure, isA<ConflictFailure>());
+    expect(
+      (result as FailureResult<IssuedDevice>).failure,
+      isA<ConflictFailure>(),
+    );
   });
 
   test('422 area_not_found becomes NotFoundFailure', () async {
@@ -278,7 +283,10 @@ void main() {
       kind: DeviceKind.actuator,
     );
 
-    expect((result as FailureResult<IssuedDevice>).failure, isA<NotFoundFailure>());
+    expect(
+      (result as FailureResult<IssuedDevice>).failure,
+      isA<NotFoundFailure>(),
+    );
   });
 
   test('an issue request without status becomes NetworkFailure', () async {
@@ -294,7 +302,10 @@ void main() {
       kind: DeviceKind.sensor,
     );
 
-    expect((result as FailureResult<IssuedDevice>).failure, isA<NetworkFailure>());
+    expect(
+      (result as FailureResult<IssuedDevice>).failure,
+      isA<NetworkFailure>(),
+    );
   });
 
   test('201 association becomes a device association', () async {
@@ -412,6 +423,24 @@ void main() {
     expect(
       (result as FailureResult<DeviceRevocation>).failure,
       isA<UnauthorizedFailure>(),
+    );
+  });
+
+  test('operational status becomes the existing areas', () async {
+    final repository = _repository(
+      FakePlantSetupRemote(
+        areas: const AreaSummaryListDto(
+          items: [AreaSummaryDto(areaId: 'area-1', name: 'Planta A')],
+        ),
+      ),
+    );
+
+    final result = await repository.listAreas();
+
+    expect(result, isA<Success<List<AreaSummary>>>());
+    expect(
+      (result as Success<List<AreaSummary>>).value.single.name,
+      'Planta A',
     );
   });
 
