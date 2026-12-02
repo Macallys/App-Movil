@@ -12,6 +12,8 @@ import 'package:safeplant_mobile/core/theme/app_theme.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/configure_thresholds_page.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/create_area_page.dart';
 import 'package:safeplant_mobile/features/plant_setup/presentation/pages/register_device_page.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_setup.dart';
+import 'package:safeplant_mobile/features/plant_setup/presentation/providers/plant_setup_providers.dart';
 import 'package:safeplant_mobile/features/safety/application/use_cases/get_latest_readings.dart';
 import 'package:safeplant_mobile/features/safety/domain/entities/actuator_action.dart';
 import 'package:safeplant_mobile/features/safety/domain/entities/actuator_state.dart';
@@ -21,8 +23,12 @@ import 'package:safeplant_mobile/features/safety/domain/entities/exposure.dart';
 import 'package:safeplant_mobile/features/safety/domain/entities/latest_readings.dart';
 import 'package:safeplant_mobile/features/safety/domain/repositories/safety_repository.dart';
 import 'package:safeplant_mobile/features/safety/presentation/pages/safety_area_detail_page.dart';
+import 'package:safeplant_mobile/features/safety/presentation/pages/safety_home_page.dart';
+import 'package:safeplant_mobile/features/safety/presentation/widgets/environmental_alert_card.dart';
 import 'package:safeplant_mobile/features/safety/presentation/providers/safety_providers.dart';
 import 'package:safeplant_mobile/features/session/presentation/pages/sign_in_page.dart';
+import 'package:safeplant_mobile/features/session/presentation/pages/profile_page.dart';
+import 'package:safeplant_mobile/features/session/domain/entities/session.dart';
 import 'package:safeplant_mobile/features/session/presentation/providers/session_providers.dart';
 
 import '../support/memory_token_storage.dart';
@@ -106,7 +112,88 @@ void main() {
         child: SafetyAreaDetailPage(status: _status()),
       ),
     );
+    await _shot(
+      tester,
+      'dashboard-v025',
+      ProviderScope(
+        overrides: [
+          safetyDashboardControllerProvider.overrideWith(_ReviewDashboard.new),
+        ],
+        child: const SafetyHomePage(),
+      ),
+    );
+    await _shot(
+      tester,
+      'alerta-v025',
+      ProviderScope(
+        overrides: [
+          safetyDashboardControllerProvider.overrideWith(_ReviewDashboard.new),
+          areaSetupLookupProvider.overrideWith(
+            (ref, id) async => AreaSetup(
+              id: id,
+              name: 'Planta A',
+              location: 'Montaje de revisión',
+              co2LimitPpm: 300,
+              noiseLimitDb: 40,
+              devices: const [
+                AreaDevice(
+                  id: 'fixture',
+                  deviceId: 'nodo-1',
+                  kind: DeviceKind.sensor,
+                ),
+              ],
+            ),
+          ),
+          latestReadingsLookupProvider.overrideWith(
+            (ref, id) async => readings,
+          ),
+        ],
+        child: SingleChildScrollView(
+          child: EnvironmentalAlertCard(
+            alert: EnvironmentalAlert(
+              id: 'preview',
+              areaId: 'area-1',
+              raisedAt: DateTime.utc(2026, 12, 2, 15),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -650),
+    );
+    await tester.pumpAndSettle();
+    await _capture(tester, 'alerta-sensores-actuadores-v025');
+    await _shot(
+      tester,
+      'perfil-v025',
+      ProviderScope(
+        overrides: [sessionControllerProvider.overrideWith(_ReviewSession.new)],
+        child: const ProfilePage(),
+      ),
+    );
   }, skip: Platform.environment['SAFEPLANT_SHOTS'] != '1');
+}
+
+class _ReviewDashboard extends SafetyDashboardController {
+  @override
+  SafetyDashboardState build() => SafetyDashboardData(
+    areas: [_status()],
+    checkedAt: DateTime.utc(2026, 12, 2, 15, 30),
+  );
+}
+
+class _ReviewSession extends SessionController {
+  @override
+  SessionState build() => SessionAuthenticated(
+    Session(
+      accessToken: 'preview-only',
+      role: UserRole.supervisor,
+      expiresAt: DateTime.utc(2099),
+      email: 'supervisor.con.correo.largo@safeplant.example.com',
+    ),
+  );
 }
 
 AreaOperationalStatus _status() {
