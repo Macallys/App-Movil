@@ -41,6 +41,13 @@ class ConfigureThresholdsController extends Notifier<ConfigureThresholdsState> {
     return const ConfigureThresholdsInitial();
   }
 
+  void reset() {
+    if (state is ConfigureThresholdsInitial) {
+      return;
+    }
+    state = const ConfigureThresholdsInitial();
+  }
+
   Future<void> submit({
     required String areaId,
     required num co2LimitPpm,

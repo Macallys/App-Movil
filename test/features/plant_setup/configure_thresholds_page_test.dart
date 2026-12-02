@@ -168,6 +168,81 @@ void main() {
     expect(find.text('Ruido: 85 dB'), findsOneWidget);
   });
 
+  testWidgets('saved limits can be changed again', (tester) async {
+    final useCase = _Counting(
+      const Success(
+        AreaThresholds(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85),
+      ),
+    );
+    await _pump(
+      tester,
+      useCase,
+      const ConfigureThresholdsPage(areaId: 'area-1'),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '800');
+    await tester.enterText(find.byType(TextFormField).at(1), '85');
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configurar otra vez'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guardar configuración'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), '900');
+    await tester.enterText(find.byType(TextFormField).at(1), '90');
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+
+    expect(useCase.calls, 2);
+    expect(useCase.co2LimitPpm, 900);
+    expect(useCase.noiseLimitDb, 90);
+  });
+
+  testWidgets('opening the page again shows the form after a previous save', (
+    tester,
+  ) async {
+    final useCase = _Counting(
+      const Success(
+        AreaThresholds(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85),
+      ),
+    );
+    Widget tree(Widget page) {
+      return ProviderScope(
+        overrides: [
+          configureThresholdsUseCaseProvider.overrideWithValue(useCase),
+        ],
+        child: MaterialApp(home: Scaffold(body: page)),
+      );
+    }
+
+    await tester.pumpWidget(
+      tree(const ConfigureThresholdsPage(areaId: 'area-1')),
+    );
+    await tester.enterText(find.byType(TextFormField).at(0), '800');
+    await tester.enterText(find.byType(TextFormField).at(1), '85');
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+    expect(find.text('Configuración guardada'), findsOneWidget);
+
+    await tester.pumpWidget(
+      tree(
+        const ConfigureThresholdsPage(
+          key: ValueKey('again'),
+          areaId: 'area-1',
+          co2LimitPpm: 800,
+          noiseLimitDb: 85,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Configuración guardada'), findsNothing);
+    expect(find.text('Guardar configuración'), findsOneWidget);
+    expect(_text(tester, 0), '800');
+    expect(_text(tester, 1), '85');
+  });
+
   testWidgets('current limits are prefilled', (tester) async {
     await _pump(
       tester,

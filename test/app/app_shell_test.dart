@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('safetyHome')), findsOneWidget);
-    expect(find.text('Cerrar sesión'), findsOneWidget);
+    expect(find.text('Perfil'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(NavigationBar)),
@@ -69,7 +69,7 @@ void main() {
 
     expect(find.text('Nombre del área'), findsOneWidget);
     expect(find.text('Crear área'), findsOneWidget);
-    expect(find.text('Cerrar sesión'), findsOneWidget);
+    expect(find.text('Perfil'), findsOneWidget);
   });
 }
 

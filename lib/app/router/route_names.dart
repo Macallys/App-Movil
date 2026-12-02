@@ -24,6 +24,7 @@ abstract final class RouteNames {
   }
 
   static const plantSetup = '/app/setup';
+  static const profile = '/app/profile';
   static const createArea = '/app/setup/new';
 
   static String areaSetup(String areaId) => '/app/setup/areas/$areaId';

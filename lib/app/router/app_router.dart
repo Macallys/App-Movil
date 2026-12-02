@@ -16,6 +16,7 @@ import '../../features/safety/presentation/pages/actuator_actions_page.dart';
 import '../../features/safety/presentation/pages/safety_area_detail_page.dart';
 import '../../features/safety/presentation/pages/short_exposure_history_page.dart';
 import '../../features/safety/presentation/pages/safety_home_page.dart';
+import '../../features/session/presentation/pages/profile_page.dart';
 import '../../features/session/presentation/pages/recovery_page.dart';
 import '../../features/session/presentation/pages/reset_credentials_page.dart';
 import '../../features/session/presentation/pages/sign_in_page.dart';
@@ -34,7 +35,8 @@ bool _insideShell(String location) {
   return location == RouteNames.safety ||
       location.startsWith('${RouteNames.safety}/') ||
       location == RouteNames.plantSetup ||
-      location.startsWith('${RouteNames.plantSetup}/');
+      location.startsWith('${RouteNames.plantSetup}/') ||
+      location == RouteNames.profile;
 }
 
 /// Auth guard. SessionController is the only source of session state.
@@ -150,6 +152,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: RouteNames.plantSetup,
             builder: (context, state) => const PlantSetupHomePage(),
+          ),
+          GoRoute(
+            path: RouteNames.profile,
+            builder: (context, state) => const ProfilePage(),
           ),
           GoRoute(
             path: RouteNames.createArea,

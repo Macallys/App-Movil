@@ -38,6 +38,12 @@ class _ConfigureThresholdsPageState
   void initState() {
     super.initState();
     _co2Controller = TextEditingController(text: _initial(widget.co2LimitPpm));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(configureThresholdsControllerProvider.notifier).reset();
+    });
     _noiseController = TextEditingController(
       text: _initial(widget.noiseLimitDb),
     );
@@ -95,7 +101,14 @@ class _ConfigureThresholdsPageState
     };
 
     if (saved != null) {
-      return _SavedThresholds(thresholds: saved);
+      return _SavedThresholds(
+        thresholds: saved,
+        onEditAgain: () {
+          _co2Controller.text = _initial(saved.co2LimitPpm);
+          _noiseController.text = _initial(saved.noiseLimitDb);
+          ref.read(configureThresholdsControllerProvider.notifier).reset();
+        },
+      );
     }
 
     return SingleChildScrollView(
@@ -187,9 +200,10 @@ class _FormBanner extends StatelessWidget {
 }
 
 class _SavedThresholds extends StatelessWidget {
-  const _SavedThresholds({required this.thresholds});
+  const _SavedThresholds({required this.thresholds, required this.onEditAgain});
 
   final AreaThresholds thresholds;
+  final VoidCallback onEditAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +220,11 @@ class _SavedThresholds extends StatelessWidget {
         Text('Ruido: ${thresholds.noiseLimitDb} dB'),
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
+          onPressed: onEditAgain,
+          child: const Text('Configurar otra vez'),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton(
           onPressed: () => context.pop(),
           child: const Text('Volver a la ficha'),
         ),

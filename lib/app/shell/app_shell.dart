@@ -1,34 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../features/session/presentation/providers/session_providers.dart';
 import '../router/route_names.dart';
 
-class AppShell extends ConsumerWidget {
+class AppShell extends StatelessWidget {
   const AppShell({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final selectedIndex = location.startsWith(RouteNames.plantSetup) ? 1 : 0;
+    final selectedIndex = location.startsWith(RouteNames.profile)
+        ? 2
+        : location.startsWith(RouteNames.plantSetup)
+        ? 1
+        : 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SafePlant'),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.white),
-            onPressed: () {
-              ref.read(sessionControllerProvider.notifier).signOut();
-            },
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('SafePlant')),
       body: SafeArea(child: child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
@@ -43,9 +33,19 @@ class AppShell extends ConsumerWidget {
             selectedIcon: Icon(Icons.factory),
             label: 'Plant Setup',
           ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Perfil',
+          ),
         ],
         onDestinationSelected: (index) {
-          context.go(index == 0 ? RouteNames.safety : RouteNames.plantSetup);
+          final route = switch (index) {
+            1 => RouteNames.plantSetup,
+            2 => RouteNames.profile,
+            _ => RouteNames.safety,
+          };
+          context.go(route);
         },
       ),
     );

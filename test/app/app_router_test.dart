@@ -44,6 +44,8 @@ void main() {
   testWidgets('sign out returns to Sign In', (tester) async {
     await _pump(tester, SessionRestored(_supervisor), signOut: QuietSignOut());
 
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
 
