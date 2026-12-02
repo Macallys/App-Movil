@@ -23,12 +23,19 @@ class SignIn {
     );
     if (result case Success(:final value)
         when value.role == UserRole.supervisor) {
+      final session = Session(
+        accessToken: value.accessToken,
+        role: value.role,
+        expiresAt: value.expiresAt,
+        email: normalizedEmail,
+      );
       try {
-        await _repository.persistSession(value);
+        await _repository.persistSession(session);
       } on Exception {
         await _repository.clearPersistedSession();
         return const FailureResult(UnknownFailure());
       }
+      return Success(session);
     }
     return result;
   }

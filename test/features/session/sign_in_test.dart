@@ -21,6 +21,7 @@ void main() {
       expect(repository.password, 'secret');
       expect(result, isA<Success<Session>>());
       expect(repository.persisted?.role, UserRole.supervisor);
+      expect(repository.persisted?.email, 'supervisor@plant.test');
     },
   );
 

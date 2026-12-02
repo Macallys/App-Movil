@@ -39,9 +39,9 @@ void main() {
     pending.complete(const Success(Unit()));
     await submitting;
 
-    final state =
-        container.read(actuatorOverrideControllerProvider)
-            as ActuatorOverrideSuccess;
+    final state = container.read(
+      actuatorOverrideControllerProvider,
+    ) as ActuatorOverrideSuccess;
     expect(state.actuator.runState, ActuatorRunState.off);
     expect(state.actuator.mode, ActuatorMode.overridden);
   });

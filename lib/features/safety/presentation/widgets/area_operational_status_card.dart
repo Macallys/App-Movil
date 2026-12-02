@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -19,6 +20,7 @@ class AreaOperationalStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = AppLanguageScope.of(context);
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(AppRadius.control);
@@ -41,12 +43,19 @@ class AreaOperationalStatusCard extends StatelessWidget {
               Text(status.name, style: theme.textTheme.titleMedium),
               if (status.highlighted) ...[
                 const SizedBox(height: AppSpacing.sm),
-                Text('Destacada', style: TextStyle(color: scheme.primary)),
+                Text(
+                  tx(context, 'Destacada', 'Highlighted'),
+                  style: TextStyle(color: scheme.primary),
+                ),
               ],
               const SizedBox(height: AppSpacing.sm),
               Text('CO₂: ${measureLabel(status.co2Ppm, 'ppm')}'),
-              Text('Ruido: ${measureLabel(status.noiseDb, 'dB')}'),
-              Text('Presencia: ${presenceLabel(status.presenceState)}'),
+              Text(
+                '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(status.noiseDb, 'dB')}',
+              ),
+              Text(
+                '${tx(context, 'Presencia', 'Presence')}: ${presenceLabel(status.presenceState, language)}',
+              ),
               const SizedBox(height: AppSpacing.sm),
               SeverityLabel(severity: status.severity),
               if (status.alertActive) ...[
@@ -71,7 +80,7 @@ class AreaOperationalStatusCard extends StatelessWidget {
               if (status.actuators.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 for (final actuator in status.actuators)
-                  Text(actuatorSummary(actuator)),
+                  Text(actuatorSummary(actuator, language)),
               ],
             ],
           ),

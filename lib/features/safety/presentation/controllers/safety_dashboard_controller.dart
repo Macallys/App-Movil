@@ -36,36 +36,63 @@ final class SafetyDashboardData extends SafetyDashboardState {
 }
 
 class SafetyDashboardController extends Notifier<SafetyDashboardState> {
+  Timer? _timer;
+  var _inFlight = false;
+
   @override
   SafetyDashboardState build() {
+    ref.onDispose(stopPolling);
     return const SafetyDashboardInitial();
   }
 
-  Future<void> load({bool refresh = false}) async {
-    if (state is SafetyDashboardLoading) {
+  void startPolling() {
+    if (_timer != null) {
       return;
     }
-    final preserved = state is SafetyDashboardData
-        ? state as SafetyDashboardData
-        : null;
-    if (!refresh || preserved == null) {
-      state = const SafetyDashboardLoading();
+    _timer = Timer.periodic(activeAlertsPollingInterval, (_) {
+      load(refresh: true);
+    });
+  }
+
+  void stopPolling() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> load({bool refresh = false}) async {
+    if (_inFlight) {
+      return;
     }
-    final result = await ref.read(getOperationalStatusUseCaseProvider).call();
-    final latest = state;
-    final kept = latest is SafetyDashboardData ? latest : preserved;
-    state = switch (result) {
-      Success(:final value) when value.isEmpty => const SafetyDashboardEmpty(),
-      Success(:final value) => SafetyDashboardData(areas: value),
-      FailureResult() when refresh && kept != null => SafetyDashboardData(
-        areas: kept.areas,
-        refreshError: true,
-      ),
-      FailureResult(:final failure) => switch (failure) {
-        UnauthorizedFailure() => const SafetyDashboardUnauthorized(),
-        NetworkFailure() => const SafetyDashboardNetworkError(),
-        _ => const SafetyDashboardFailure(),
-      },
-    };
+    _inFlight = true;
+    try {
+      final preserved = state is SafetyDashboardData
+          ? state as SafetyDashboardData
+          : null;
+      if (!refresh || preserved == null) {
+        state = const SafetyDashboardLoading();
+      }
+      final result = await ref.read(getOperationalStatusUseCaseProvider).call();
+      if (!ref.mounted) {
+        return;
+      }
+      final latest = state;
+      final kept = latest is SafetyDashboardData ? latest : preserved;
+      state = switch (result) {
+        Success(:final value) when value.isEmpty =>
+          const SafetyDashboardEmpty(),
+        Success(:final value) => SafetyDashboardData(areas: value),
+        FailureResult() when refresh && kept != null => SafetyDashboardData(
+          areas: kept.areas,
+          refreshError: true,
+        ),
+        FailureResult(:final failure) => switch (failure) {
+          UnauthorizedFailure() => const SafetyDashboardUnauthorized(),
+          NetworkFailure() => const SafetyDashboardNetworkError(),
+          _ => const SafetyDashboardFailure(),
+        },
+      };
+    } finally {
+      _inFlight = false;
+    }
   }
 }

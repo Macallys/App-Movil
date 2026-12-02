@@ -64,8 +64,11 @@ void main() {
     pending.complete(
       const Success(
         LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: null, noise: null, presence: null),
+          areaId: 'area-1',
+          carbonDioxide: null,
+          noise: null,
+          presence: null,
+        ),
       ),
     );
     await loading;
@@ -106,8 +109,8 @@ ProviderContainer _container(Future<Result<LatestReadings>> result) {
 
 LatestReadings _readings({bool noise = true}) {
   return LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: CarbonDioxideReading(
+    areaId: 'area-1',
+    carbonDioxide: CarbonDioxideReading(
       deviceId: 'co2-1',
       ppm: 810,
       recordedAt: DateTime.utc(2026, 5, 20, 15, 35),

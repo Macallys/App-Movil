@@ -12,7 +12,7 @@ void main() {
   test('keeps each reading field on its own entity', () {
     final readings = mapper.toEntity(
       LatestReadingsDto(
-      areaId: 'area-1',
+        areaId: 'area-1',
         carbonDioxide: CarbonDioxideReadingDto(
           deviceId: 'co2-1',
           ppm: 810,
@@ -49,7 +49,7 @@ void main() {
   test('does not invent a reading for a null section', () {
     final readings = mapper.toEntity(
       const LatestReadingsDto(
-      areaId: 'area-1',
+        areaId: 'area-1',
         carbonDioxide: null,
         noise: null,
         presence: null,

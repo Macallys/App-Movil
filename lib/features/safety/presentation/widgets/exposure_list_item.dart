@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/exposure.dart';
@@ -21,7 +22,9 @@ class ExposureListItem extends StatelessWidget {
             Text('Área: ${exposure.areaId}'),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              exposure.isOpen ? 'Exposición abierta' : 'Exposición retirada',
+              exposure.isOpen
+                  ? tx(context, 'Riesgo en curso', 'Risk in progress')
+                  : tx(context, 'Riesgo terminado', 'Risk ended'),
               style: TextStyle(
                 color: exposure.isOpen ? AppColors.amber : AppColors.slate,
               ),

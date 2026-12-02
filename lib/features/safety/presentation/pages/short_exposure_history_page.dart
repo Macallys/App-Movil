@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/exposure.dart';
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/shared/widgets/safeplant_status_view.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -39,7 +40,11 @@ class _ShortExposureHistoryPageState
         child: CircularProgressIndicator(),
       ),
       ExposureHistoryNetworkError() => _Status(
-        message: 'No se pudo obtener la exposición reciente.',
+        message: tx(
+          context,
+          'No se pudo obtener el riesgo reciente.',
+          'Recent risk could not be loaded.',
+        ),
         onRetry: _reload,
       ),
       ExposureHistoryFailure() => _Status(
@@ -106,13 +111,21 @@ class _HistoryList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Exposición reciente',
+                  tx(context, 'Riesgo reciente', 'Recent risk'),
                   style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  tx(
+                    context,
+                    'Periodos en los que el área superó un umbral. No es un dato de salud de una persona.',
+                    'Periods when the area went over a threshold. It is not a person\'s health record.',
+                  ),
                 ),
                 if (refreshError) ...[
                   const SizedBox(height: AppSpacing.md),
                   const Text(
-                    'No se pudo actualizar la exposición reciente.',
+                    'No se pudo actualizar el riesgo reciente.',
                     style: TextStyle(color: AppColors.red),
                   ),
                 ],
@@ -121,9 +134,13 @@ class _HistoryList extends StatelessWidget {
             );
           }
           if (exposures.isEmpty) {
-            return const SafePlantStatusView(
+            return SafePlantStatusView(
               icon: Icons.history,
-              message: 'No hay exposiciones recientes registradas.',
+              message: tx(
+                context,
+                'No hay periodos de riesgo registrados.',
+                'There are no recorded risk periods.',
+              ),
             );
           }
           final exposure = exposures[index - 1];

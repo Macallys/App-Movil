@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/shared/widgets/safeplant_status_view.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -41,13 +42,6 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => context.push(RouteNames.activeAlerts),
-              child: const Text('Alertas activas'),
-            ),
-          ),
           Expanded(
             child: switch (state) {
               SafetyDashboardInitial() || SafetyDashboardLoading() =>
@@ -61,10 +55,12 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: const [
+                  children: [
                     _DashboardHeading(alertCount: 0, areaCount: 0),
-                    SizedBox(height: AppSpacing.lg),
-                    SafePlantStatusView(
+                    const SizedBox(height: AppSpacing.md),
+                    const _ActiveAlertsEntry(alertCount: 0),
+                    const SizedBox(height: AppSpacing.lg),
+                    const SafePlantStatusView(
                       icon: Icons.inbox_outlined,
                       message: 'No hay información operativa disponible.',
                     ),
@@ -96,42 +92,45 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
                         .read(safetyDashboardControllerProvider.notifier)
                         .load(refresh: true);
                   },
-                  child: ListView.builder(
+                  child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    itemCount: areas.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _DashboardHeading(
-                              areaCount: areas.length,
-                              alertCount: areas
-                                  .where((area) => area.alertActive)
-                                  .length,
-                            ),
-                            if (refreshError) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              const Text(
-                                'No se pudo obtener el estado operativo.',
-                                style: TextStyle(color: AppColors.red),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
-                          ],
-                        );
-                      }
-                      final area = areas[index - 1];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: AreaOperationalStatusCard(
-                          key: ValueKey(area.areaId),
-                          status: area,
-                          onOpen: () => openSafetyArea(context, area),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _DashboardHeading(
+                          areaCount: areas.length,
+                          alertCount: areas
+                              .where((area) => area.alertActive)
+                              .length,
                         ),
-                      );
-                    },
+                        const SizedBox(height: AppSpacing.md),
+                        _ActiveAlertsEntry(
+                          alertCount: areas
+                              .where((area) => area.alertActive)
+                              .length,
+                        ),
+                        if (refreshError) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          const Text(
+                            'No se pudo obtener el estado operativo.',
+                            style: TextStyle(color: AppColors.red),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        for (final area in areas)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: AreaOperationalStatusCard(
+                              key: ValueKey(area.areaId),
+                              status: area,
+                              onOpen: () => openSafetyArea(context, area),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
             },
@@ -143,6 +142,68 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
 
   Future<void> _retry() {
     return ref.read(safetyDashboardControllerProvider.notifier).load();
+  }
+}
+
+class _ActiveAlertsEntry extends StatelessWidget {
+  const _ActiveAlertsEntry({required this.alertCount});
+
+  final int alertCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = switch (alertCount) {
+      0 => tx(context, 'Ninguna área con alerta', 'No area has an alert'),
+      1 => tx(context, '1 área con alerta', '1 area has an alert'),
+      _ => tx(
+        context,
+        '$alertCount áreas con alerta',
+        '$alertCount areas have an alert',
+      ),
+    };
+    final urgent = alertCount > 0;
+    return Card(
+      color: urgent ? const Color(0xFFFFF1F2) : null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => context.push(RouteNames.activeAlerts),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(
+                urgent ? Icons.campaign : Icons.campaign_outlined,
+                color: urgent ? AppColors.red : AppColors.navy,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tx(context, 'Alertas activas', 'Active alerts'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(summary),
+                    Text(
+                      tx(
+                        context,
+                        'Ver lecturas, umbrales y sensores',
+                        'See readings, thresholds and sensors',
+                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: AppColors.slate),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -158,12 +219,26 @@ class _DashboardHeading extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Estado operativo',
+          tx(context, 'Estado operativo', 'Operating status'),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(alertCount > 0 ? 'Hay alertas activas' : 'Sin alertas activas'),
-        Text('Áreas: $areaCount'),
+        Text(
+          alertCount > 0
+              ? tx(context, 'Hay alertas activas', 'There are active alerts')
+              : tx(context, 'Sin alertas activas', 'No active alerts'),
+        ),
+        Text('${tx(context, 'Áreas', 'Areas')}: $areaCount'),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          tx(
+            context,
+            'Se actualiza solo cada 15 segundos.',
+            'Updates on its own every 15 seconds.',
+          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppColors.slate),
+        ),
       ],
     );
   }

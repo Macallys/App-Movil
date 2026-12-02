@@ -4,6 +4,7 @@ class MemoryTokenStorage implements TokenStorage {
   String? accessToken;
   String? role;
   String? expiresAt;
+  String? email;
   var saves = 0;
   var clears = 0;
 
@@ -13,6 +14,7 @@ class MemoryTokenStorage implements TokenStorage {
     accessToken = null;
     role = null;
     expiresAt = null;
+    email = null;
   }
 
   @override
@@ -43,5 +45,13 @@ class MemoryTokenStorage implements TokenStorage {
   @override
   Future<void> saveRole(String value) async {
     role = value;
+  }
+
+  @override
+  Future<String?> readEmail() async => email;
+
+  @override
+  Future<void> saveEmail(String value) async {
+    email = value;
   }
 }

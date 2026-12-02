@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared/widgets/safeplant_status_view.dart';
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/environmental_alert.dart';
@@ -30,6 +31,10 @@ class _ActiveAlertsPageState extends ConsumerState<ActiveAlertsPage>
       final controller = ref.read(activeAlertsControllerProvider.notifier);
       controller.load();
       controller.startPolling();
+      final dashboard = ref.read(safetyDashboardControllerProvider);
+      if (dashboard is SafetyDashboardInitial) {
+        ref.read(safetyDashboardControllerProvider.notifier).load();
+      }
     });
   }
 
@@ -127,8 +132,18 @@ class _AlertsList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Alertas activas',
+                  tx(context, 'Alertas activas', 'Active alerts'),
                   style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  tx(
+                    context,
+                    'Cada alerta muestra la lectura del área, sus umbrales y el estado de sus sensores.',
+                    'Each alert shows the area reading, its thresholds and the status of its sensors.',
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.slate),
                 ),
                 if (refreshError) ...[
                   const SizedBox(height: AppSpacing.md),

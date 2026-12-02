@@ -61,11 +61,15 @@ void main() {
 
   test('decimal noise is rejected', () {
     expect(
-      () => LatestReadingsDto.fromJson(_json(noise: {
-        'deviceId': 'noise-1',
-        'db': 85.5,
-        'recordedAt': '2026-05-20T15:33:00Z',
-      })),
+      () => LatestReadingsDto.fromJson(
+        _json(
+          noise: {
+            'deviceId': 'noise-1',
+            'db': 85.5,
+            'recordedAt': '2026-05-20T15:33:00Z',
+          },
+        ),
+      ),
       throwsFormatException,
     );
   });

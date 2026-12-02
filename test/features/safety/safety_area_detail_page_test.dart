@@ -24,17 +24,13 @@ void main() {
     await _pump(
       tester,
       LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: CarbonDioxideReading(
+        areaId: 'area-1',
+        carbonDioxide: CarbonDioxideReading(
           deviceId: 'co2-1',
           ppm: 810,
           recordedAt: co2At,
         ),
-        noise: NoiseReading(
-          deviceId: 'noise-1',
-          db: 85,
-          recordedAt: noiseAt,
-        ),
+        noise: NoiseReading(deviceId: 'noise-1', db: 85, recordedAt: noiseAt),
         presence: PresenceReading(
           deviceId: 'presence-1',
           state: PresenceState.detected,
@@ -60,8 +56,8 @@ void main() {
     await _pump(
       tester,
       LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: CarbonDioxideReading(
+        areaId: 'area-1',
+        carbonDioxide: CarbonDioxideReading(
           deviceId: 'co2-1',
           ppm: 810,
           recordedAt: DateTime.utc(2026, 5, 20, 15, 35),
@@ -88,8 +84,11 @@ void main() {
     await _pump(
       tester,
       const LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: null, noise: null, presence: null),
+        areaId: 'area-1',
+        carbonDioxide: null,
+        noise: null,
+        presence: null,
+      ),
     );
 
     expect(
@@ -103,8 +102,11 @@ void main() {
     final repository = _Repository(
       const Success(
         LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: null, noise: null, presence: null),
+          areaId: 'area-1',
+          carbonDioxide: null,
+          noise: null,
+          presence: null,
+        ),
       ),
     );
     await _pumpRepository(tester, repository);

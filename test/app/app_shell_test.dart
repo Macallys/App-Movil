@@ -24,15 +24,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('safetyHome')), findsOneWidget);
-    expect(find.text('Perfil'), findsOneWidget);
+    expect(find.text('Seguridad'), findsWidgets);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(NavigationBar)),
     );
     final before = container.read(sessionControllerProvider);
 
-    await tester.tap(find.text('Plant Setup'));
+    await tester.tap(find.text('Configuración'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('plantSetupHome')), findsOneWidget);
@@ -40,11 +39,21 @@ void main() {
     expect(container.read(sessionControllerProvider), same(before));
     expect(before, isA<SessionAuthenticated>());
 
-    await tester.tap(find.text('Safety'));
+    await tester.tap(find.text('Seguridad'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('safetyHome')), findsOneWidget);
     expect(container.read(sessionControllerProvider), same(before));
+
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('supervisor@plant.test'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('English'), 200);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Safety'), findsOneWidget);
+    expect(find.text('supervisor@plant.test'), findsOneWidget);
   });
 
   testWidgets('plant setup home opens create area inside the shell', (
@@ -62,7 +71,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plant Setup'));
+    await tester.tap(find.text('Configuración'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nueva área'));
     await tester.pumpAndSettle();
@@ -77,4 +86,5 @@ final _supervisor = Session(
   accessToken: 'token',
   role: UserRole.supervisor,
   expiresAt: DateTime.utc(2099),
+  email: 'supervisor@plant.test',
 );

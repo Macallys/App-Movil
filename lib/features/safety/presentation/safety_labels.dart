@@ -1,22 +1,31 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/app_language.dart';
 import '../../../core/theme/app_colors.dart';
 import '../domain/entities/actuator_state.dart';
 import '../domain/entities/area_operational_status.dart';
 
-String presenceLabel(PresenceState? state) {
+String presenceLabel(
+  PresenceState? state, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  final english = language == AppLanguage.english;
   return switch (state) {
-    null => 'Sin datos',
-    PresenceState.detected => 'Detectada',
-    PresenceState.cleared => 'Despejada',
+    null => english ? 'No data' : 'Sin datos',
+    PresenceState.detected => english ? 'Detected' : 'Detectada',
+    PresenceState.cleared => english ? 'Clear' : 'Despejada',
   };
 }
 
-String severityLabel(ExposureSeverity severity) {
+String severityLabel(
+  ExposureSeverity severity, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  final english = language == AppLanguage.english;
   return switch (severity) {
-    ExposureSeverity.none => 'Ninguna',
-    ExposureSeverity.medium => 'Media',
-    ExposureSeverity.high => 'Alta',
+    ExposureSeverity.none => english ? 'None' : 'Ninguna',
+    ExposureSeverity.medium => english ? 'Medium' : 'Media',
+    ExposureSeverity.high => english ? 'High' : 'Alta',
   };
 }
 
@@ -35,35 +44,81 @@ String measureLabel(num? value, String unit) {
   return '${_number(value)} $unit';
 }
 
-String actuatorSummary(ActuatorState actuator) {
-  return '${actuatorTypeLabel(actuator.type)} — '
-      '${runStateLabel(actuator.runState)} — '
-      '${modeLabel(actuator.mode)}';
+String actuatorSummary(
+  ActuatorState actuator, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  return '${actuatorTypeLabel(actuator.type, language)} — '
+      '${runStateLabel(actuator.runState, language)} — '
+      '${modeLabel(actuator.mode, language)}';
 }
 
-String actuatorTypeLabel(ActuatorType type) {
+String actuatorTypeLabel(
+  ActuatorType type, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  final english = language == AppLanguage.english;
   return switch (type) {
     ActuatorType.extractor => 'Extractor',
-    ActuatorType.siren => 'Siren',
-    ActuatorType.barrier => 'Barrier',
+    ActuatorType.siren => english ? 'Siren' : 'Sirena',
+    ActuatorType.barrier => english ? 'Barrier' : 'Barrera',
   };
 }
 
-String runStateLabel(ActuatorRunState state) {
+String runStateLabel(
+  ActuatorRunState state, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  final english = language == AppLanguage.english;
   return switch (state) {
-    ActuatorRunState.off => 'Apagado',
-    ActuatorRunState.on => 'Encendido',
-    ActuatorRunState.deployed => 'Desplegado',
-    ActuatorRunState.retracted => 'Replegado',
-    ActuatorRunState.failed => 'Fallo',
+    ActuatorRunState.off => english ? 'Off' : 'Apagado',
+    ActuatorRunState.on => english ? 'On' : 'Encendido',
+    ActuatorRunState.deployed => english ? 'Deployed' : 'Desplegado',
+    ActuatorRunState.retracted => english ? 'Retracted' : 'Replegado',
+    ActuatorRunState.failed => english ? 'Failed' : 'Fallo',
   };
 }
 
-String modeLabel(ActuatorMode mode) {
+String modeLabel(
+  ActuatorMode mode, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
+  final english = language == AppLanguage.english;
   return switch (mode) {
-    ActuatorMode.auto => 'Automático',
-    ActuatorMode.overridden => 'Anulado',
+    ActuatorMode.auto => english ? 'Automatic' : 'Automático',
+    ActuatorMode.overridden => 'Manual',
   };
+}
+
+String readingAgainstLimit({
+  required String name,
+  required num? value,
+  required String unit,
+  required num? limit,
+  AppLanguage language = AppLanguage.spanish,
+}) {
+  final english = language == AppLanguage.english;
+  final reading = value == null
+      ? (english ? 'no reading' : 'sin lectura')
+      : measureLabel(value, unit);
+  if (limit == null) {
+    return english
+        ? '$name: $reading. Threshold not set.'
+        : '$name: $reading. Umbral no configurado.';
+  }
+  final limitText = measureLabel(limit, unit);
+  if (value == null) {
+    return english
+        ? '$name: no reading. Threshold $limitText.'
+        : '$name: sin lectura. Umbral $limitText.';
+  }
+  final above = value >= limit;
+  final state = english
+      ? (above ? 'above the threshold' : 'within the threshold')
+      : (above ? 'por encima del umbral' : 'dentro del umbral');
+  return english
+      ? '$name: $reading, $state ($limitText).'
+      : '$name: $reading, $state ($limitText).';
 }
 
 String formatStatusDate(DateTime value) {

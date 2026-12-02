@@ -34,23 +34,15 @@ void main() {
             succeeded: true,
             executedAt: newer,
           ),
-          _action(
-            'deployed',
-            type: ActuatorType.barrier,
-            succeeded: true,
-          ),
-          _action(
-            'failed',
-            type: ActuatorType.extractor,
-            succeeded: false,
-          ),
+          _action('deployed', type: ActuatorType.barrier, succeeded: true),
+          _action('failed', type: ActuatorType.extractor, succeeded: false),
         ]),
       ]),
     );
 
     expect(find.text('Extractor'), findsWidgets);
-    expect(find.text('Siren'), findsOneWidget);
-    expect(find.text('Barrier'), findsOneWidget);
+    expect(find.text('Sirena'), findsOneWidget);
+    expect(find.text('Barrera'), findsOneWidget);
     expect(find.text('Resultado: Aplicado'), findsNWidgets(3));
     expect(find.text('Resultado: Fallo'), findsOneWidget);
     expect(find.text(formatStatusDate(newer)), findsOneWidget);

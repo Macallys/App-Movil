@@ -129,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Estado actual: Apagado'), findsOneWidget);
-    expect(find.text('Modo: Anulado'), findsOneWidget);
+    expect(find.text('Modo: Manual'), findsOneWidget);
     expect(
       find.text(
         'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
@@ -155,9 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining(
-        'No se pudo entregar el comando al dispositivo Edge.',
-      ),
+      find.textContaining('No se pudo entregar el comando al equipo.'),
       findsOneWidget,
     );
     expect(find.text('No se pudo conectar con el servidor.'), findsNothing);

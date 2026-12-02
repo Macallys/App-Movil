@@ -197,8 +197,8 @@ void main() {
     final repository = _repository(
       FakeSafetyRemote(
         readings: const LatestReadingsDto(
-      areaId: 'area-1',
-      carbonDioxide: null,
+          areaId: 'area-1',
+          carbonDioxide: null,
           noise: null,
           presence: null,
         ),
@@ -694,10 +694,7 @@ void main() {
       targetState: ActuatorRunState.on,
     );
 
-    expect(
-      (result as FailureResult<Unit>).failure,
-      isA<UnauthorizedFailure>(),
-    );
+    expect((result as FailureResult<Unit>).failure, isA<UnauthorizedFailure>());
   });
 
   test('403 on override becomes forbidden', () async {
@@ -717,10 +714,7 @@ void main() {
       targetState: ActuatorRunState.on,
     );
 
-    expect(
-      (result as FailureResult<Unit>).failure,
-      isA<ForbiddenFailure>(),
-    );
+    expect((result as FailureResult<Unit>).failure, isA<ForbiddenFailure>());
   });
 
   test('network override becomes network failure', () async {
@@ -797,8 +791,8 @@ SafetyRepositoryImpl _repository(FakeSafetyRemote remote) {
 
 LatestReadingsDto _readingsDto({bool includeNoise = true}) {
   return LatestReadingsDto(
-      areaId: 'area-1',
-      carbonDioxide: CarbonDioxideReadingDto(
+    areaId: 'area-1',
+    carbonDioxide: CarbonDioxideReadingDto(
       deviceId: 'co2-1',
       ppm: 810,
       recordedAt: DateTime.utc(2026, 5, 20, 15, 35),

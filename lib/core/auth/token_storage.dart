@@ -15,6 +15,10 @@ abstract class TokenStorage {
 
   Future<String?> readExpiresAt();
 
+  Future<void> saveEmail(String email);
+
+  Future<String?> readEmail();
+
   Future<void> clearSession();
 }
 
@@ -25,6 +29,7 @@ class SecureTokenStorage implements TokenStorage {
   static const _accessTokenKey = 'access_token';
   static const _roleKey = 'role';
   static const _expiresAtKey = 'expires_at';
+  static const _emailKey = 'session_email';
 
   final FlutterSecureStorage _storage;
 
@@ -64,9 +69,20 @@ class SecureTokenStorage implements TokenStorage {
   }
 
   @override
+  Future<void> saveEmail(String email) {
+    return _storage.write(key: _emailKey, value: email);
+  }
+
+  @override
+  Future<String?> readEmail() {
+    return _storage.read(key: _emailKey);
+  }
+
+  @override
   Future<void> clearSession() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _roleKey);
     await _storage.delete(key: _expiresAtKey);
+    await _storage.delete(key: _emailKey);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/actuator_state.dart';
@@ -38,12 +39,21 @@ class ActuatorOverridePage extends ConsumerWidget {
       _ => target.actuator,
     };
     final submitting = state is ActuatorOverrideSubmitting;
+    final language = AppLanguageScope.of(context);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         Text(
-          'Control manual',
+          tx(context, 'Control manual', 'Manual control'),
           style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          tx(
+            context,
+            'La orden queda registrada. El equipo se mueve cuando responde.',
+            'The command is recorded. The device moves when it responds.',
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Card(
@@ -52,13 +62,17 @@ class ActuatorOverridePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Área: ${target.areaName}'),
+                Text('${tx(context, 'Área', 'Area')}: ${target.areaName}'),
                 const SizedBox(height: AppSpacing.sm),
-                Text(actuatorTypeLabel(shown.type)),
+                Text(actuatorTypeLabel(shown.type, language)),
                 const SizedBox(height: AppSpacing.sm),
-                Text('Estado actual: ${runStateLabel(shown.runState)}'),
+                Text(
+                  '${tx(context, 'Estado actual', 'Current state')}: ${runStateLabel(shown.runState, language)}',
+                ),
                 const SizedBox(height: AppSpacing.sm),
-                Text('Modo: ${modeLabel(shown.mode)}'),
+                Text(
+                  '${tx(context, 'Modo', 'Mode')}: ${modeLabel(shown.mode, language)}',
+                ),
               ],
             ),
           ),
@@ -67,11 +81,16 @@ class ActuatorOverridePage extends ConsumerWidget {
         _Feedback(state: state),
         for (final command in _commands(shown.type)) ...[
           const SizedBox(height: AppSpacing.md),
-          OutlinedButton(
-            onPressed: submitting || command.state == shown.runState
-                ? null
-                : () => _confirm(context, ref, command),
-            child: Text(command.label),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: submitting || command.state == shown.runState
+                  ? null
+                  : () => _confirm(context, ref, command),
+              icon: Icon(command.icon),
+              label: Text(command.label),
+            ),
           ),
         ],
         if (submitting) ...[
@@ -146,14 +165,33 @@ class _Feedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = switch (state) {
-      ActuatorOverrideEdgeUnavailable() =>
-        'No se pudo entregar el comando al dispositivo Edge. '
-            'Verifica la conectividad del Edge e inténtalo nuevamente.',
-      ActuatorOverrideNetworkError() => 'No se pudo conectar con el servidor.',
-      ActuatorOverrideValidationError() =>
+      ActuatorOverrideEdgeUnavailable() => tx(
+        context,
+        'No se pudo entregar el comando al equipo. '
+            'Revisa que el dispositivo tenga conexión e inténtalo de nuevo.',
+        'The command could not reach the device. '
+            'Check that it is connected and try again.',
+      ),
+      ActuatorOverrideNetworkError() => tx(
+        context,
+        'No se pudo conectar con el servidor.',
+        'Could not connect to the server.',
+      ),
+      ActuatorOverrideValidationError() => tx(
+        context,
         'Ese comando no es válido para este actuador.',
-      ActuatorOverrideFailure() => 'No se pudo completar la solicitud.',
-      ActuatorOverrideSuccess() => 'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+        'That command is not valid for this actuator.',
+      ),
+      ActuatorOverrideFailure() => tx(
+        context,
+        'No se pudo completar la solicitud.',
+        'The request could not be completed.',
+      ),
+      ActuatorOverrideSuccess() => tx(
+        context,
+        'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+        'The server accepted the command. Movement is confirmed when the device responds.',
+      ),
       _ => null,
     };
     if (message == null) {
@@ -175,25 +213,30 @@ class _Feedback extends StatelessWidget {
 }
 
 class _Command {
-  const _Command(this.state, this.label);
+  const _Command(this.state, this.label, this.icon);
 
   final ActuatorRunState state;
   final String label;
+  final IconData icon;
 }
 
 List<_Command> _commands(ActuatorType type) {
   return switch (type) {
     ActuatorType.extractor => const [
-      _Command(ActuatorRunState.on, 'Encender'),
-      _Command(ActuatorRunState.off, 'Apagar'),
+      _Command(ActuatorRunState.on, 'Encender', Icons.power),
+      _Command(ActuatorRunState.off, 'Apagar', Icons.power_off),
     ],
     ActuatorType.siren => const [
-      _Command(ActuatorRunState.on, 'Activar'),
-      _Command(ActuatorRunState.off, 'Desactivar'),
+      _Command(ActuatorRunState.on, 'Activar', Icons.campaign_outlined),
+      _Command(
+        ActuatorRunState.off,
+        'Desactivar',
+        Icons.notifications_off_outlined,
+      ),
     ],
     ActuatorType.barrier => const [
-      _Command(ActuatorRunState.deployed, 'Desplegar'),
-      _Command(ActuatorRunState.retracted, 'Replegar'),
+      _Command(ActuatorRunState.deployed, 'Desplegar', Icons.open_in_full),
+      _Command(ActuatorRunState.retracted, 'Replegar', Icons.close_fullscreen),
     ],
   };
 }

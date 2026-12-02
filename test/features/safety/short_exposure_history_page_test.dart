@@ -30,8 +30,8 @@ void main() {
       ]),
     );
 
-    expect(find.text('Exposición reciente'), findsOneWidget);
-    expect(find.text('Exposición abierta'), findsNWidgets(2));
+    expect(find.text('Riesgo reciente'), findsOneWidget);
+    expect(find.text('Riesgo en curso'), findsNWidgets(2));
     expect(find.text('Inicio: ${formatStatusDate(newer)}'), findsOneWidget);
     expect(find.text('Inicio: ${formatStatusDate(older)}'), findsOneWidget);
     expect(find.text('Desde'), findsNothing);
@@ -48,24 +48,15 @@ void main() {
   testWidgets('an empty history is a valid state', (tester) async {
     await _pump(tester, _Repository([const Success([])]));
 
-    expect(
-      find.text('No hay exposiciones recientes registradas.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('No se pudo obtener la exposición reciente.'),
-      findsNothing,
-    );
+    expect(find.text('No hay periodos de riesgo registrados.'), findsOneWidget);
+    expect(find.text('No se pudo obtener el riesgo reciente.'), findsNothing);
   });
 
   testWidgets('pull to refresh reloads the history', (tester) async {
     final repository = _Repository([
       Success([_exposure('exposure-1')]),
       Success([
-        _exposure(
-          'exposure-2',
-          withdrawnAt: DateTime.utc(2026, 5, 20, 16),
-        ),
+        _exposure('exposure-2', withdrawnAt: DateTime.utc(2026, 5, 20, 16)),
       ]),
     ]);
     await _pump(tester, repository);
@@ -76,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.calls, 2);
-    expect(find.text('Exposición retirada'), findsOneWidget);
+    expect(find.text('Riesgo terminado'), findsOneWidget);
   });
 }
 

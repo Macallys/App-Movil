@@ -62,10 +62,7 @@ void main() {
         type: pair.$1,
         targetState: pair.$2,
       );
-      expect(
-        (result as FailureResult<Unit>).failure,
-        isA<ValidationFailure>(),
-      );
+      expect((result as FailureResult<Unit>).failure, isA<ValidationFailure>());
     }
     expect(repository.calls, 0);
   });

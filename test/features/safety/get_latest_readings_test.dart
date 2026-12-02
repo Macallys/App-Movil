@@ -47,7 +47,8 @@ void main() {
   });
 
   test('returns a network failure', () async {
-    final useCase = GetLatestReadings(_Repository(const FailureResult(NetworkFailure())),
+    final useCase = GetLatestReadings(
+      _Repository(const FailureResult(NetworkFailure())),
     );
 
     final result = await useCase.call(areaId: 'area-1');
@@ -61,8 +62,8 @@ void main() {
 
 LatestReadings _readings({bool noise = true}) {
   return LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: CarbonDioxideReading(
+    areaId: 'area-1',
+    carbonDioxide: CarbonDioxideReading(
       deviceId: 'co2-1',
       ppm: 810,
       recordedAt: DateTime.utc(2026, 5, 20, 15, 35),

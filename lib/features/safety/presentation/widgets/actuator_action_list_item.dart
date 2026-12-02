@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/actuator_action.dart';
@@ -18,7 +19,7 @@ class ActuatorActionListItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(actuatorTypeLabel(action.type)),
+            Text(actuatorTypeLabel(action.type, AppLanguageScope.of(context))),
             const SizedBox(height: AppSpacing.sm),
             Text(
               action.succeeded ? 'Resultado: Aplicado' : 'Resultado: Fallo',

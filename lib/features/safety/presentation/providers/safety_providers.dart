@@ -69,6 +69,17 @@ final latestReadingsControllerProvider =
       LatestReadingsController.new,
     );
 
+final latestReadingsLookupProvider = FutureProvider.autoDispose
+    .family<LatestReadings?, String>((ref, areaId) async {
+      final result = await ref
+          .read(getLatestReadingsUseCaseProvider)
+          .call(areaId: areaId);
+      return switch (result) {
+        Success(:final value) => value,
+        FailureResult() => null,
+      };
+    });
+
 final getActiveAlertsUseCaseProvider = Provider<GetActiveAlerts>((ref) {
   return GetActiveAlerts(ref.watch(safetyRepositoryProvider));
 });

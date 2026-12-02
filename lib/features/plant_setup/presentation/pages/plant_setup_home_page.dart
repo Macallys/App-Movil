@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/area_summary.dart';
@@ -34,10 +35,17 @@ class _PlantSetupHomePageState extends ConsumerState<PlantSetupHomePage> {
       key: const Key('plantSetupHome'),
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Text('Plant Setup', style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          tx(context, 'Configuración de la planta', 'Plant setup'),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'Áreas y dispositivos de la planta.',
+          tx(
+            context,
+            'Áreas y dispositivos de la planta.',
+            'Areas and devices in the plant.',
+          ),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: AppSpacing.lg),

@@ -117,3 +117,14 @@ final deviceInventoryControllerProvider =
     NotifierProvider<DeviceInventoryController, DeviceInventoryState>(
       DeviceInventoryController.new,
     );
+
+final areaSetupLookupProvider = FutureProvider.autoDispose
+    .family<AreaSetup?, String>((ref, areaId) async {
+      final result = await ref
+          .read(getAreaSetupUseCaseProvider)
+          .call(areaId: areaId);
+      return switch (result) {
+        Success(:final value) => value,
+        FailureResult() => null,
+      };
+    });

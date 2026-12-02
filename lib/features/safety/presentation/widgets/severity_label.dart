@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/area_operational_status.dart';
 import '../safety_labels.dart';
@@ -25,7 +26,7 @@ class SeverityLabel extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Flexible(
           child: Text(
-            'Severidad: ${severityLabel(severity)}',
+            '${tx(context, 'Severidad', 'Severity')}: ${severityLabel(severity, AppLanguageScope.of(context))}',
             style: TextStyle(color: color),
           ),
         ),

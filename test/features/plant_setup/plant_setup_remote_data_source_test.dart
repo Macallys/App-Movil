@@ -64,11 +64,7 @@ void main() {
               Response<dynamic>(
                 requestOptions: options,
                 statusCode: 200,
-                data: {
-                  'id': 'area-1',
-                  'name': 'Horno 2',
-                  'location': 'Nave B',
-                },
+                data: {'id': 'area-1', 'name': 'Horno 2', 'location': 'Nave B'},
               ),
             );
           },

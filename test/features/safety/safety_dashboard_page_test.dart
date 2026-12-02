@@ -93,7 +93,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(useCase.calls, 1);
 
-    await tester.fling(find.byType(ListView), const Offset(0, 400), 1200);
+    await tester.fling(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 400),
+      1200,
+    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -134,8 +138,8 @@ void main() {
 
       expect(find.text('Extractor — Fallo — Automático'), findsOneWidget);
       expect(find.text('Extractor — Apagado — Automático'), findsNothing);
-      expect(find.text('Barrier — Desplegado — Automático'), findsOneWidget);
-      expect(find.text('Barrier — Replegado — Anulado'), findsOneWidget);
+      expect(find.text('Barrera — Desplegado — Automático'), findsOneWidget);
+      expect(find.text('Barrera — Replegado — Manual'), findsOneWidget);
     },
   );
 
@@ -163,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_detailText('Actuadores'), findsOneWidget);
-    expect(_detailText('Siren — Apagado — Automático'), findsOneWidget);
+    expect(_detailText('Sirena — Apagado — Automático'), findsOneWidget);
     expect(_detailText('Alerta activa'), findsOneWidget);
     expect(_detailText('CO₂: 810 ppm'), findsOneWidget);
   });
@@ -270,8 +274,11 @@ class _QuietReadings implements SafetyRepository {
     return Future.value(
       const Success(
         LatestReadings(
-      areaId: 'area-1',
-      carbonDioxide: null, noise: null, presence: null),
+          areaId: 'area-1',
+          carbonDioxide: null,
+          noise: null,
+          presence: null,
+        ),
       ),
     );
   }

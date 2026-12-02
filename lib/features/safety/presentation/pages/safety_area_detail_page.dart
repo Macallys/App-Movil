@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/l10n/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/actuator_state.dart';
 import '../../domain/entities/area_operational_status.dart';
 import '../../domain/entities/latest_readings.dart';
+import '../active_alerts_polling.dart';
 import '../providers/safety_providers.dart';
 import '../safety_labels.dart';
 import '../widgets/severity_label.dart';
@@ -25,6 +29,7 @@ class SafetyAreaDetailPage extends ConsumerStatefulWidget {
 
 class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
   List<ActuatorState> _actuators = const [];
+  Timer? _poll;
 
   @override
   void initState() {
@@ -35,8 +40,25 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
       ref.read(latestReadingsControllerProvider.notifier).load(areaId);
     });
+    _poll = Timer.periodic(activeAlertsPollingInterval, (_) {
+      if (!mounted) {
+        return;
+      }
+      ref
+          .read(latestReadingsControllerProvider.notifier)
+          .load(areaId, refresh: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
   }
 
   @override
@@ -49,6 +71,10 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
     }
     final readings = ref.watch(latestReadingsControllerProvider);
     final scheme = Theme.of(context).colorScheme;
+    final language = AppLanguageScope.of(context);
+    final live = _liveArea(area.areaId);
+    final shown = live ?? area;
+    final actuators = _visibleActuators(shown.actuators);
     return RefreshIndicator(
       onRefresh: () {
         return ref
@@ -61,39 +87,58 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(area.name, style: Theme.of(context).textTheme.headlineSmall),
+            Text(shown.name, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Área consultada',
+              tx(context, 'Área consultada', 'Selected area'),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: AppColors.slate),
             ),
-            if (area.highlighted) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              tx(
+                context,
+                'Las lecturas se actualizan solas cada 15 segundos.',
+                'Readings update on their own every 15 seconds.',
+              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.slate),
+            ),
+            if (shown.highlighted) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text('Destacada', style: TextStyle(color: scheme.primary)),
+              Text(
+                tx(context, 'Destacada', 'Highlighted'),
+                style: TextStyle(color: scheme.primary),
+              ),
             ],
             const SizedBox(height: AppSpacing.md),
-            Text('CO₂: ${measureLabel(area.co2Ppm, 'ppm')}'),
+            Text('CO₂: ${measureLabel(shown.co2Ppm, 'ppm')}'),
             const SizedBox(height: AppSpacing.sm),
-            Text('Ruido: ${measureLabel(area.noiseDb, 'dB')}'),
+            Text(
+              '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(shown.noiseDb, 'dB')}',
+            ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Presencia: ${presenceLabel(area.presenceState)}'),
+            Text(
+              '${tx(context, 'Presencia', 'Presence')}: ${presenceLabel(shown.presenceState, language)}',
+            ),
             const SizedBox(height: AppSpacing.sm),
-            SeverityLabel(severity: area.severity),
+            SeverityLabel(severity: shown.severity),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Icon(
-                  area.alertActive
+                  shown.alertActive
                       ? Icons.campaign_outlined
                       : Icons.check_circle_outline,
-                  color: area.alertActive ? AppColors.red : AppColors.green,
+                  color: shown.alertActive ? AppColors.red : AppColors.green,
                   size: 20,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
-                    area.alertActive ? 'Alerta activa' : 'Sin alerta activa',
+                    shown.alertActive
+                        ? tx(context, 'Alerta activa', 'Active alert')
+                        : tx(context, 'Sin alerta activa', 'No active alert'),
                   ),
                 ),
               ],
@@ -106,19 +151,21 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
                   context.push(
                     Uri(
                       path: RouteNames.activeAlerts,
-                      queryParameters: {'areaId': area.areaId},
+                      queryParameters: {'areaId': shown.areaId},
                     ).toString(),
                   );
                 },
-                child: const Text('Alertas de esta área'),
+                child: Text(
+                  tx(context, 'Alertas de esta área', 'Alerts for this area'),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             OutlinedButton(
               onPressed: () {
-                context.push(RouteNames.areaSetup(area.areaId));
+                context.push(RouteNames.areaSetup(shown.areaId));
               },
-              child: const Text('Configurar umbrales'),
+              child: Text(tx(context, 'Configurar umbrales', 'Set thresholds')),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -136,54 +183,70 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Exposición reciente',
+              tx(context, 'Riesgo reciente', 'Recent risk'),
               style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              tx(
+                context,
+                'Periodos en los que esta área superó un umbral.',
+                'Periods when this area went over a threshold.',
+              ),
             ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () {
-                  context.push(RouteNames.shortExposureHistory(area.areaId));
+                  context.push(RouteNames.shortExposureHistory(shown.areaId));
                 },
-                child: const Text('Ver historial reciente'),
+                child: Text(
+                  tx(context, 'Ver periodos de riesgo', 'View risk periods'),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Actuadores', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              tx(context, 'Actuadores', 'Actuators'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
-            if (area.actuators.isEmpty)
-              const Text('Sin actuadores')
+            Text(
+              tx(
+                context,
+                'Estado de cada equipo y orden manual.',
+                'Status of each device and a manual command.',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (actuators.isEmpty)
+              Text(tx(context, 'Sin actuadores', 'No actuators'))
             else
-              for (final actuator in _actuators) ...[
-                Text(actuatorSummary(actuator)),
-                Text('Cambio: ${formatStatusDate(actuator.lastChangedAt)}'),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => _openOverride(area, actuator),
-                    child: const Text('Control manual'),
-                  ),
+              for (final actuator in actuators) ...[
+                _ActuatorCard(
+                  actuator: actuator,
+                  onControl: () => _openOverride(shown, actuator),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Actividad de actuadores',
+              tx(context, 'Actividad de actuadores', 'Actuator activity'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () {
-                  context.push(RouteNames.actuatorActions(area.areaId));
+                  context.push(RouteNames.actuatorActions(shown.areaId));
                 },
-                child: const Text('Ver actividad'),
+                child: Text(tx(context, 'Ver actividad', 'View activity')),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
               onPressed: () => context.pop(),
-              child: const Text('Volver'),
+              child: Text(tx(context, 'Volver', 'Back')),
             ),
           ],
         ),
@@ -213,9 +276,102 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
       ];
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+          tx(
+            context,
+            'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+            'The server accepted the command. Movement is confirmed when the device responds.',
+          ),
+        ),
+      ),
+    );
+  }
+
+  AreaOperationalStatus? _liveArea(String areaId) {
+    final dashboard = ref.watch(safetyDashboardControllerProvider);
+    if (dashboard is! SafetyDashboardData) {
+      return null;
+    }
+    for (final area in dashboard.areas) {
+      if (area.areaId == areaId) {
+        return area;
+      }
+    }
+    return null;
+  }
+
+  List<ActuatorState> _visibleActuators(List<ActuatorState> remote) {
+    if (_actuators.isEmpty) {
+      return remote;
+    }
+    return [for (final local in _actuators) _newerActuator(local, remote)];
+  }
+
+  ActuatorState _newerActuator(
+    ActuatorState local,
+    List<ActuatorState> remote,
+  ) {
+    for (final current in remote) {
+      if (current.type != local.type) {
+        continue;
+      }
+      final remoteIsNewer = !current.lastChangedAt.isBefore(
+        local.lastChangedAt,
+      );
+      return remoteIsNewer ? current : local;
+    }
+    return local;
+  }
+}
+
+class _ActuatorCard extends StatelessWidget {
+  const _ActuatorCard({required this.actuator, required this.onControl});
+
+  final ActuatorState actuator;
+  final VoidCallback onControl;
+
+  @override
+  Widget build(BuildContext context) {
+    final language = AppLanguageScope.of(context);
+    final icon = switch (actuator.type) {
+      ActuatorType.extractor => Icons.air,
+      ActuatorType.siren => Icons.campaign_outlined,
+      ActuatorType.barrier => Icons.sensor_door_outlined,
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: AppColors.navy),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    actuatorSummary(actuator, language),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '${tx(context, 'Cambio', 'Changed')}: ${formatStatusDate(actuator.lastChangedAt)}',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.icon(
+                onPressed: onControl,
+                icon: const Icon(Icons.tune),
+                label: Text(tx(context, 'Control manual', 'Manual control')),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -310,7 +466,9 @@ class _PresenceCard extends StatelessWidget {
     return _ReadingCard(
       title: 'Presencia',
       icon: Icons.person_outline,
-      value: value == null ? null : presenceLabel(value.state),
+      value: value == null
+          ? null
+          : presenceLabel(value.state, AppLanguageScope.of(context)),
       deviceId: value?.deviceId,
       recordedAt: value?.recordedAt,
     );
