@@ -116,6 +116,12 @@ AreaOperationalStatus _area() {
 }
 
 class _Repository implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   Completer<Result<List<AreaOperationalStatus>>> pending =
       Completer<Result<List<AreaOperationalStatus>>>();
 

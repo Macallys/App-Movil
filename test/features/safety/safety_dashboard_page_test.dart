@@ -266,6 +266,12 @@ class _Scripted extends GetOperationalStatus {
 
 class _QuietReadings implements SafetyRepository {
   @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
+  @override
   Future<Result<List<AreaOperationalStatus>>> getOperationalStatus() {
     throw UnimplementedError();
   }
@@ -321,6 +327,12 @@ class _QuietReadings implements SafetyRepository {
 }
 
 class _IdleRepository implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   @override
   Future<Result<List<AreaOperationalStatus>>> getOperationalStatus() {
     throw UnimplementedError();

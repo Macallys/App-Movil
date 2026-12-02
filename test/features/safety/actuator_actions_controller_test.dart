@@ -123,6 +123,12 @@ ActuatorAction _action(String actionId) {
 }
 
 class _Queue implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Queue(this.pending);
 
   final List<Future<Result<List<ActuatorAction>>>> pending;

@@ -411,6 +411,12 @@ class _Status extends GetOperationalStatus {
 
 class _NoNetwork implements SafetyRepository {
   @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('Unexpected repository access in a UI test');
 }

@@ -84,6 +84,12 @@ LatestReadings _readings({bool noise = true}) {
 }
 
 class _Repository implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Repository(this.readings);
 
   final Result<LatestReadings> readings;

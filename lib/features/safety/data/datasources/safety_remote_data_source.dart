@@ -9,6 +9,19 @@ import '../dtos/override_actuator_request_dto.dart';
 import '../dtos/short_exposure_history_response_dto.dart';
 
 class SafetyRemoteDataSource {
+  Future<void> restoreAutomatic({
+    required String areaId,
+    required String type,
+  }) async {
+    final status = await _client.postStatus(
+      '/api/v1/areas/${Uri.encodeComponent(areaId)}/actuators/automatic',
+      body: {'actuatorType': type},
+    );
+    if (status != 204) {
+      throw ApiException(message: 'Unexpected response', statusCode: status);
+    }
+  }
+
   SafetyRemoteDataSource(this._client);
 
   final ApiClient _client;

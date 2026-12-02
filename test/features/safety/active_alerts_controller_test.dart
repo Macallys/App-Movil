@@ -226,6 +226,12 @@ EnvironmentalAlert _alert(String alertId) {
 }
 
 class _Pending implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Pending(this.pending);
 
   final Future<Result<List<EnvironmentalAlert>>> pending;
@@ -275,6 +281,12 @@ class _Pending implements SafetyRepository {
 }
 
 class _Gate implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Gate(this.first);
 
   final Future<Result<List<EnvironmentalAlert>>> first;
@@ -331,6 +343,12 @@ class _Gate implements SafetyRepository {
 }
 
 class _Sequence implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Sequence(this.results);
 
   final List<Result<List<EnvironmentalAlert>>> results;

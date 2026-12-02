@@ -102,6 +102,12 @@ Exposure _exposure(
 }
 
 class _Repository implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Repository(this.results);
 
   final List<Result<List<Exposure>>> results;

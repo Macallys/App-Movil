@@ -95,6 +95,7 @@ class SessionController extends Notifier<SessionState> {
           ForbiddenFailure() => const SessionForbidden(),
           NetworkFailure() => const SessionNetworkError(),
           EdgeUnavailableFailure() => const SessionFailed(),
+          EdgeUpdateRequiredFailure() => const SessionFailed(),
           ValidationFailure() => const SessionFailed(),
           NotFoundFailure() => const SessionFailed(),
           ConflictFailure() => const SessionFailed(),

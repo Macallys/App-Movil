@@ -16,6 +16,7 @@ import '../providers/safety_providers.dart';
 import '../safety_labels.dart';
 import '../widgets/severity_label.dart';
 import 'actuator_override_page.dart';
+import '../widgets/automatic_control_button.dart';
 
 class SafetyAreaDetailPage extends ConsumerStatefulWidget {
   const SafetyAreaDetailPage({required this.status, super.key});
@@ -242,6 +243,13 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage>
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (actuators.any((a) => a.mode == ActuatorMode.overridden)) ...[
+              AutomaticControlButton(
+                areaId: shown.areaId,
+                areaName: shown.name,
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
             if (actuators.isEmpty)
               Text(tx(context, 'Sin actuadores', 'No actuators'))
             else

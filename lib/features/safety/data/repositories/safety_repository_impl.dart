@@ -18,6 +18,25 @@ import '../mappers/exposure_mapper.dart';
 import '../mappers/latest_readings_mapper.dart';
 
 class SafetyRepositoryImpl implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async {
+    try {
+      await remote.restoreAutomatic(
+        areaId: areaId,
+        type: type == null ? 'All' : actuatorTypeToWire(type),
+      );
+      return const Success(Unit());
+    } on ApiException catch (error) {
+      if (error.code == 'edge_update_required') {
+        return const FailureResult(EdgeUpdateRequiredFailure());
+      }
+      return FailureResult(_mapOverride(error));
+    }
+  }
+
   SafetyRepositoryImpl({
     required this.remote,
     required this.statusMapper,

@@ -2,6 +2,10 @@ sealed class Failure {
   const Failure();
 }
 
+final class EdgeUpdateRequiredFailure extends Failure {
+  const EdgeUpdateRequiredFailure();
+}
+
 final class NetworkFailure extends Failure {
   const NetworkFailure();
 }

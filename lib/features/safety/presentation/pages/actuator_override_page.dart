@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/actuator_state.dart';
 import '../providers/safety_providers.dart';
 import '../safety_labels.dart';
+import '../widgets/automatic_control_button.dart';
 
 class ActuatorOverrideTarget {
   const ActuatorOverrideTarget({
@@ -77,6 +78,19 @@ class ActuatorOverridePage extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _Feedback(state: state),
+        if (shown.mode == ActuatorMode.overridden) ...[
+          const SizedBox(height: AppSpacing.md),
+          AutomaticControlButton(
+            areaId: target.areaId,
+            areaName: target.areaName,
+            type: shown.type,
+            onAccepted: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop(target.actuator);
+              }
+            },
+          ),
+        ],
         for (final command in _commands(shown.type, language)) ...[
           const SizedBox(height: AppSpacing.md),
           SizedBox(

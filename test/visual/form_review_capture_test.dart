@@ -311,6 +311,12 @@ Future<void> _capture(WidgetTester tester, String name) async {
 Result<LatestReadings> _ok(LatestReadings readings) => Success(readings);
 
 class _Readings implements SafetyRepository {
+  @override
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  }) async => throw UnimplementedError();
+
   _Readings(this.result);
 
   final Result<LatestReadings> result;

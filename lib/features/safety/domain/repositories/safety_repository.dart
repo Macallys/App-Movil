@@ -7,6 +7,10 @@ import '../entities/exposure.dart';
 import '../entities/latest_readings.dart';
 
 abstract class SafetyRepository {
+  Future<Result<Unit>> restoreAutomatic({
+    required String areaId,
+    ActuatorType? type,
+  });
   Future<Result<List<AreaOperationalStatus>>> getOperationalStatus();
 
   Future<Result<AreaOperationalStatus>> getAreaOperationalStatus({
