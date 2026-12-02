@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -241,6 +243,14 @@ class ApiClient {
   }
 
   String? _readCode(Object? data) {
+    // Status-only endpoints request plain text, including their JSON errors.
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } on FormatException {
+        return null;
+      }
+    }
     if (data is! Map) {
       return null;
     }
