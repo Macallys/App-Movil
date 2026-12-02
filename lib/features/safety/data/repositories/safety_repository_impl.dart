@@ -24,10 +24,12 @@ class SafetyRepositoryImpl implements SafetyRepository {
     ActuatorType? type,
   }) async {
     try {
-      await remote.restoreAutomatic(
-        areaId: areaId,
-        type: type == null ? 'All' : actuatorTypeToWire(type),
-      );
+      for (final target in type == null ? ActuatorType.values : [type]) {
+        await remote.restoreAutomatic(
+          areaId: areaId,
+          type: actuatorTypeToWire(target),
+        );
+      }
       return const Success(Unit());
     } on ApiException catch (error) {
       if (error.code == 'edge_update_required') {

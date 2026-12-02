@@ -14,7 +14,7 @@ class SafetyRemoteDataSource {
     required String type,
   }) async {
     final status = await _client.postStatus(
-      '/api/v1/areas/${Uri.encodeComponent(areaId)}/actuators/automatic',
+      '/api/v1/areas/${Uri.encodeComponent(areaId)}/actuators/auto',
       body: {'actuatorType': type},
     );
     if (status != 204) {
