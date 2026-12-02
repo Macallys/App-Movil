@@ -11,12 +11,12 @@ No contiene contraseñas, tokens ni la URL real del servidor.
 
 ## Versión
 
-`pubspec.yaml` declara `0.2.1+3`. Esta entrega incorpora validaciones de formularios y mejoras visuales conservando la paleta de SafePlant.
+`pubspec.yaml` declara `0.2.4+6`. Esta entrega completa los textos en español e inglés, mejora las alertas con lecturas y umbrales, pausa las consultas periódicas fuera de Seguridad y evita mostrar un comando aceptado como confirmación física del actuador.
 
 Flutter la traduce así:
 
-- `versionName` = `0.2.1`
-- `versionCode` = `3`
+- `versionName` = `0.2.4`
+- `versionCode` = `6`
 
 Gradle usa `flutter.versionName` y `flutter.versionCode`. No hay otra versión escrita en el manifiesto.
 
@@ -95,6 +95,6 @@ Cuando exista un keystore real, `android/key.properties` necesita `storePassword
 
 No hay URL de producción escrita en el código. No hay reintento automático ni anulación optimista. El token sigue en almacenamiento seguro. El banner DEBUG no aparece en release: Flutter lo oculta sin un ajuste extra. No hay cuenta de prueba precargada ni menú de desarrollador.
 
-## Lo que esta fase no hizo
+## Validación y límites
 
-No se instaló el APK en un dispositivo ni en un emulador. No se probó una actualización sobre una versión anterior. No se publicó en Play Store, Firebase ni GitHub.
+La verificación de esta versión se describe en `verification-0.2.4.md`. No se instala automáticamente en un teléfono ni se prueba movimiento físico. No se publica en Play Store ni en Firebase. El workflow de GitHub analiza, ejecuta pruebas, compila y publica el APK académico.

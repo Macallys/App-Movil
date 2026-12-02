@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,27 +161,37 @@ class _RegisterDeviceForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Registrar dispositivo',
+              tr(context, 'Registrar dispositivo'),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Área', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              tr(context, 'Área'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(areaId),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: deviceIdController,
-              decoration: const InputDecoration(
-                labelText: 'Identificador',
-                helperText: 'Hasta 64 caracteres. Se conservan tal como están.',
+              decoration: InputDecoration(
+                labelText: tr(context, 'Identificador'),
+                helperText: tr(
+                  context,
+                  'Hasta 64 caracteres. Se conservan tal como están.',
+                ),
                 helperMaxLines: 2,
               ),
               textInputAction: TextInputAction.done,
               enabled: !busy,
-              validator: FieldRules.deviceId,
+              validator: (value) =>
+                  translatedError(context, FieldRules.deviceId(value)),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Tipo', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              tr(context, 'Tipo'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
             SegmentedButton<DeviceKind>(
               emptySelectionAllowed: true,
@@ -192,35 +204,38 @@ class _RegisterDeviceForm extends StatelessWidget {
                       }
                       onKindChanged!(selection.first);
                     },
-              segments: const [
-                ButtonSegment(value: DeviceKind.sensor, label: Text('Sensor')),
+              segments: [
+                ButtonSegment(
+                  value: DeviceKind.sensor,
+                  label: Text(tr(context, 'Sensor')),
+                ),
                 ButtonSegment(
                   value: DeviceKind.actuator,
-                  label: Text('Actuador'),
+                  label: Text(tr(context, 'Actuador')),
                 ),
               ],
             ),
             if (kind == null && kindMissing) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'El tipo es obligatorio',
+                tr(context, 'El tipo es obligatorio'),
                 style: TextStyle(color: errorColor),
               ),
             ],
             if (progress != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(progress!),
+              Text(tr(context, progress!)),
             ],
             if (message != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(message!, style: TextStyle(color: errorColor)),
+              Text(tr(context, message!), style: TextStyle(color: errorColor)),
             ],
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
               onPressed: onSubmit,
               child: busy
                   ? const SafePlantButtonProgress()
-                  : const Text('Registrar dispositivo'),
+                  : Text(tr(context, 'Registrar dispositivo')),
             ),
           ],
         ),
@@ -245,19 +260,19 @@ class _RegisteredDevice extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         Text(
-          'Dispositivo registrado',
+          tr(context, 'Dispositivo registrado'),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.md),
         Text(association.deviceId),
         const SizedBox(height: AppSpacing.sm),
-        Text(kind),
+        Text(tr(context, kind)),
         const SizedBox(height: AppSpacing.lg),
         _SecretOncePanel(secret: secret),
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
           onPressed: () => context.pop(),
-          child: const Text('Volver a la ficha'),
+          child: Text(tr(context, 'Volver a la ficha')),
         ),
       ],
     );
@@ -281,7 +296,10 @@ class _AssociationPending extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         Text(
-          'El dispositivo fue registrado, pero no pudo asociarse al área.',
+          tr(
+            context,
+            'El dispositivo fue registrado, pero no pudo asociarse al área.',
+          ),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         if (secret != null) ...[
@@ -290,14 +308,14 @@ class _AssociationPending extends StatelessWidget {
         ],
         if (retrying) ...[
           const SizedBox(height: AppSpacing.md),
-          const Text('Asociando al área...'),
+          Text(tr(context, 'Asociando al área...')),
         ],
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
           onPressed: onRetry,
           child: retrying
               ? const SafePlantButtonProgress()
-              : const Text('Reintentar asociación'),
+              : Text(tr(context, 'Reintentar asociación')),
         ),
       ],
     );
@@ -315,12 +333,15 @@ class _SecretOncePanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Secreto del aparato',
+          tr(context, 'Secreto del aparato'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
-        const Text(
-          'Copiá o anotá este valor ahora. No se guarda en el teléfono y no se volverá a mostrar.',
+        Text(
+          tr(
+            context,
+            'Copiá o anotá este valor ahora. No se guarda en el teléfono y no se volverá a mostrar.',
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         SelectableText(secret, style: Theme.of(context).textTheme.bodyLarge),
@@ -329,12 +350,12 @@ class _SecretOncePanel extends StatelessWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: secret));
             if (context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Secreto copiado')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(tr(context, 'Secreto copiado'))),
+              );
             }
           },
-          child: const Text('Copiar secreto'),
+          child: Text(tr(context, 'Copiar secreto')),
         ),
       ],
     );

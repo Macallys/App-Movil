@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,7 +56,7 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
     final isError = state is RecoveryNetworkError || state is RecoveryFailed;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recuperar acceso')),
+      appBar: AppBar(title: Text(tr(context, 'Recuperar acceso'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: formScrollPadding(context),
@@ -65,18 +67,22 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
               children: [
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Correo',
-                    helperText: 'Se ignoran los espacios al inicio y al final.',
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Correo'),
+                    helperText: tr(
+                      context,
+                      'Se ignoran los espacios al inicio y al final.',
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   enabled: !loading,
-                  validator: FieldRules.email,
+                  validator: (value) =>
+                      translatedError(context, FieldRules.email(value)),
                 ),
                 if (message != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    message,
+                    tr(context, message),
                     style: TextStyle(
                       color: isError ? AppColors.red : AppColors.navy,
                     ),
@@ -88,14 +94,14 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
                   onPressed: loading ? null : _submit,
                   child: loading
                       ? const SafePlantButtonProgress()
-                      : const Text('Recuperar acceso'),
+                      : Text(tr(context, 'Recuperar acceso')),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextButton(
                   onPressed: () {
                     context.push(RouteNames.reset);
                   },
-                  child: const Text('Ya tengo un código'),
+                  child: Text(tr(context, 'Ya tengo un código')),
                 ),
               ],
             ),

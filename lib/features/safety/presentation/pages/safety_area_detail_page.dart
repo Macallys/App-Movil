@@ -27,14 +27,14 @@ class SafetyAreaDetailPage extends ConsumerStatefulWidget {
       _SafetyAreaDetailPageState();
 }
 
-class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
-  List<ActuatorState> _actuators = const [];
+class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage>
+    with WidgetsBindingObserver {
   Timer? _poll;
 
   @override
   void initState() {
     super.initState();
-    _actuators = [...?widget.status?.actuators];
+    WidgetsBinding.instance.addObserver(this);
     final areaId = widget.status?.areaId;
     if (areaId == null) {
       return;
@@ -45,6 +45,12 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
       }
       ref.read(latestReadingsControllerProvider.notifier).load(areaId);
     });
+    _startPolling();
+  }
+
+  void _startPolling() {
+    final areaId = widget.status?.areaId;
+    if (areaId == null || _poll != null) return;
     _poll = Timer.periodic(activeAlertsPollingInterval, (_) {
       if (!mounted) {
         return;
@@ -57,16 +63,33 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startPolling();
+      final areaId = widget.status?.areaId;
+      if (areaId != null) {
+        ref
+            .read(latestReadingsControllerProvider.notifier)
+            .load(areaId, refresh: true);
+      }
+    } else {
+      _poll?.cancel();
+      _poll = null;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final area = widget.status;
     if (area == null) {
-      return const Center(
-        child: Text('No hay información operativa disponible.'),
+      return Center(
+        child: Text(tr(context, 'No hay información operativa disponible.')),
       );
     }
     final readings = ref.watch(latestReadingsControllerProvider);
@@ -74,7 +97,7 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
     final language = AppLanguageScope.of(context);
     final live = _liveArea(area.areaId);
     final shown = live ?? area;
-    final actuators = _visibleActuators(shown.actuators);
+    final actuators = shown.actuators;
     return RefreshIndicator(
       onRefresh: () {
         return ref
@@ -112,10 +135,10 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
               ),
             ],
             const SizedBox(height: AppSpacing.md),
-            Text('CO₂: ${measureLabel(shown.co2Ppm, 'ppm')}'),
+            Text('CO₂: ${measureLabel(shown.co2Ppm, 'ppm', language)}'),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(shown.noiseDb, 'dB')}',
+              '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(shown.noiseDb, 'dB', language)}',
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -169,7 +192,7 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Últimas lecturas',
+              tr(context, 'Últimas lecturas'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -269,12 +292,8 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
     if (!mounted || updated == null) {
       return;
     }
-    setState(() {
-      _actuators = [
-        for (final current in _actuators)
-          if (current.type == updated.type) updated else current,
-      ];
-    });
+    // Re-read observed state instead of presenting the requested state as fact.
+    ref.read(safetyDashboardControllerProvider.notifier).load(refresh: true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -299,29 +318,6 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
       }
     }
     return null;
-  }
-
-  List<ActuatorState> _visibleActuators(List<ActuatorState> remote) {
-    if (_actuators.isEmpty) {
-      return remote;
-    }
-    return [for (final local in _actuators) _newerActuator(local, remote)];
-  }
-
-  ActuatorState _newerActuator(
-    ActuatorState local,
-    List<ActuatorState> remote,
-  ) {
-    for (final current in remote) {
-      if (current.type != local.type) {
-        continue;
-      }
-      final remoteIsNewer = !current.lastChangedAt.isBefore(
-        local.lastChangedAt,
-      );
-      return remoteIsNewer ? current : local;
-    }
-    return local;
   }
 }
 
@@ -391,11 +387,11 @@ class _LatestReadingsBody extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Center(child: CircularProgressIndicator()),
       ),
-      LatestReadingsNoTelemetry() => const Text(
-        'No hay telemetría reciente disponible para esta área.',
+      LatestReadingsNoTelemetry() => Text(
+        tr(context, 'No hay telemetría reciente disponible para esta área.'),
       ),
-      LatestReadingsNotFound() => const Text(
-        'El área ya no se encuentra disponible.',
+      LatestReadingsNotFound() => Text(
+        tr(context, 'El área ya no se encuentra disponible.'),
       ),
       LatestReadingsNetworkError() => _ReadingsProblem(
         message: 'No se pudo obtener las lecturas recientes.',
@@ -502,14 +498,17 @@ class _ReadingCard extends StatelessWidget {
               children: [
                 Icon(icon, color: AppColors.navy),
                 const SizedBox(width: AppSpacing.sm),
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  tr(context, title),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(value ?? 'Sin lectura reciente'),
+            Text(value ?? tr(context, 'Sin lectura reciente')),
             if (deviceId != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text('Dispositivo: $deviceId'),
+              Text('${tx(context, 'Dispositivo', 'Device')}: $deviceId'),
             ],
             if (recordedAt != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -538,11 +537,11 @@ class _ReadingsProblem extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, color: AppColors.red),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(message)),
+            Expanded(child: Text(tr(context, message))),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        TextButton(onPressed: onRetry, child: Text(tr(context, 'Reintentar'))),
       ],
     );
   }

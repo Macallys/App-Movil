@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -31,22 +33,28 @@ class DeviceCard extends StatelessWidget {
           children: [
             Text(device.deviceId, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            Text(_kindLabel(device.kind)),
-            const SizedBox(height: AppSpacing.sm),
-            Text('Área: ${device.areaId ?? 'Sin área'}'),
-            const SizedBox(height: AppSpacing.sm),
-            Text('Emitido: ${_format(device.issuedAt)}'),
-            const SizedBox(height: AppSpacing.sm),
-            Text('Vence: ${_format(device.expiresAt)}'),
+            Text(tr(context, _kindLabel(device.kind))),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              device.lastSeenAt == null
-                  ? 'Última lectura: Sin datos'
-                  : 'Última lectura: ${_format(device.lastSeenAt!)}',
+              '${tx(context, 'Área', 'Area')}: ${device.areaId ?? tr(context, 'Sin área')}',
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              _status(device, now),
+              '${tx(context, 'Emitido', 'Issued')}: ${_format(device.issuedAt)}',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '${tx(context, 'Vence', 'Expires')}: ${_format(device.expiresAt)}',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              device.lastSeenAt == null
+                  ? tr(context, 'Última lectura: Sin datos')
+                  : '${tx(context, 'Última lectura', 'Last reading')}: ${_format(device.lastSeenAt!)}',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              tr(context, _status(device, now)),
               style: theme.textTheme.titleSmall?.copyWith(
                 color: _statusColor(device, now),
               ),
@@ -61,7 +69,7 @@ class DeviceCard extends StatelessWidget {
                 onPressed: revoking ? null : onRevoke,
                 child: revoking
                     ? const SafePlantButtonProgress()
-                    : const Text('Revocar dispositivo'),
+                    : Text(tr(context, 'Revocar dispositivo')),
               ),
             ],
           ],

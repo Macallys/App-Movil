@@ -163,6 +163,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Horno'));
     await tester.tap(find.text('Horno'));
     await tester.pumpAndSettle();
 

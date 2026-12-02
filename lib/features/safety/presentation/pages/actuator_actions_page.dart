@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -104,13 +106,16 @@ class _ActionsList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Actividad de actuadores',
+                  tr(context, 'Actividad de actuadores'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 if (refreshError) ...[
                   const SizedBox(height: AppSpacing.md),
-                  const Text(
-                    'No se pudo actualizar la actividad de actuadores.',
+                  Text(
+                    tr(
+                      context,
+                      'No se pudo actualizar la actividad de actuadores.',
+                    ),
                     style: TextStyle(color: AppColors.red),
                   ),
                 ],

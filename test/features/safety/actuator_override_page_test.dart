@@ -101,7 +101,7 @@ void main() {
     expect(repository.calls, 0);
   });
 
-  testWidgets('submitting keeps the previous state until success', (
+  testWidgets('accepted command does not invent physical confirmation', (
     tester,
   ) async {
     final pending = Completer<Result<Unit>>();
@@ -128,15 +128,15 @@ void main() {
     pending.complete(const Success(Unit()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Estado actual: Apagado'), findsOneWidget);
-    expect(find.text('Modo: Manual'), findsOneWidget);
+    expect(find.text('Estado actual: Encendido'), findsOneWidget);
+    expect(find.text('Modo: Automático'), findsOneWidget);
     expect(
       find.text(
         'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Estado actual: Encendido'), findsNothing);
+    expect(find.text('Estado actual: Apagado'), findsNothing);
   });
 
   testWidgets('edge unavailable keeps the actuator unchanged', (tester) async {

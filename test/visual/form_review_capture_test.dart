@@ -60,8 +60,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), '-12');
     await tester.enterText(find.byType(TextFormField).at(1), '0');
     await tester.tap(find.text('Guardar configuración'));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('No se aceptan valores negativos.'), findsOneWidget);
     expect(find.text('El mínimo permitido es 1 dB.'), findsOneWidget);
     await _capture(tester, 'umbrales-error');
@@ -136,6 +135,16 @@ Future<void> _loadReadableFont() async {
   final loader = FontLoader('Segoe UI')
     ..addFont(Future.value(ByteData.sublistView(Uint8List.fromList(bytes))));
   await loader.load();
+  // Material controls use the platform font independently of the text theme.
+  for (final family in ['Roboto', 'Ahem']) {
+    await (FontLoader(family)..addFont(
+          Future.value(ByteData.sublistView(Uint8List.fromList(bytes))),
+        ))
+        .load();
+  }
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
 }
 
 Future<void> _shot(WidgetTester tester, String name, Widget page) async {
@@ -145,6 +154,33 @@ Future<void> _shot(WidgetTester tester, String name, Widget page) async {
     MaterialApp(
       key: ValueKey(name),
       theme: base.copyWith(
+        filledButtonTheme: FilledButtonThemeData(
+          style: base.filledButtonTheme.style?.copyWith(
+            textStyle: WidgetStatePropertyAll(
+              base.filledButtonTheme.style?.textStyle
+                  ?.resolve({})
+                  ?.copyWith(fontFamily: 'Segoe UI'),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: base.outlinedButtonTheme.style?.copyWith(
+            textStyle: WidgetStatePropertyAll(
+              base.outlinedButtonTheme.style?.textStyle
+                  ?.resolve({})
+                  ?.copyWith(fontFamily: 'Segoe UI'),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: base.textButtonTheme.style?.copyWith(
+            textStyle: WidgetStatePropertyAll(
+              base.textButtonTheme.style?.textStyle
+                  ?.resolve({})
+                  ?.copyWith(fontFamily: 'Segoe UI'),
+            ),
+          ),
+        ),
         textTheme: base.textTheme.apply(fontFamily: 'Segoe UI'),
         primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Segoe UI'),
         inputDecorationTheme: base.inputDecorationTheme.copyWith(

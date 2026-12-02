@@ -1,3 +1,5 @@
+import '../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +33,7 @@ class BootstrapPage extends ConsumerWidget {
                             .read(sessionControllerProvider.notifier)
                             .restoreSession();
                       },
-                      child: const Text('Reintentar'),
+                      child: Text(tr(context, 'Reintentar')),
                     ),
                   ],
                 )

@@ -34,10 +34,8 @@ class ActuatorOverridePage extends ConsumerWidget {
       }
       Navigator.of(context).pop(next.actuator);
     });
-    final shown = switch (state) {
-      ActuatorOverrideSuccess(:final actuator) => actuator,
-      _ => target.actuator,
-    };
+    // Command acceptance is not telemetry confirming the physical state.
+    final shown = target.actuator;
     final submitting = state is ActuatorOverrideSubmitting;
     final language = AppLanguageScope.of(context);
     return ListView(
@@ -79,7 +77,7 @@ class ActuatorOverridePage extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _Feedback(state: state),
-        for (final command in _commands(shown.type)) ...[
+        for (final command in _commands(shown.type, language)) ...[
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
@@ -112,26 +110,34 @@ class ActuatorOverridePage extends ConsumerWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Confirmar control manual'),
+          title: Text(
+            tx(context, 'Confirmar control manual', 'Confirm manual control'),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Se enviará el comando ${command.label} '
-                '${_actuatorPhrase(target.actuator.type)} '
-                'del área ${target.areaName}.',
+                tx(
+                  context,
+                  'Se enviará el comando ${command.label} ${_actuatorPhrase(target.actuator.type)} del área ${target.areaName}.',
+                  'The ${command.label} command will be sent to the ${actuatorTypeLabel(target.actuator.type, AppLanguage.english)} in area ${target.areaName}.',
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              const Text(
-                'Esto solo registra la orden. No confirma que el equipo ya se haya movido.',
+              Text(
+                tx(
+                  context,
+                  'Esto solo registra la orden. El movimiento se confirma cuando el equipo responde.',
+                  'This only records the command. Movement is confirmed when the device responds.',
+                ),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(tx(context, 'Cancelar', 'Cancel')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -139,7 +145,7 @@ class ActuatorOverridePage extends ConsumerWidget {
                 foregroundColor: AppColors.white,
               ),
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Confirmar'),
+              child: Text(tx(context, 'Confirmar', 'Confirm')),
             ),
           ],
         );
@@ -205,7 +211,7 @@ class _Feedback extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
-        message,
+        tr(context, message),
         style: TextStyle(color: failed ? AppColors.red : AppColors.green),
       ),
     );
@@ -220,23 +226,44 @@ class _Command {
   final IconData icon;
 }
 
-List<_Command> _commands(ActuatorType type) {
+List<_Command> _commands(ActuatorType type, AppLanguage language) {
+  final english = language == AppLanguage.english;
   return switch (type) {
-    ActuatorType.extractor => const [
-      _Command(ActuatorRunState.on, 'Encender', Icons.power),
-      _Command(ActuatorRunState.off, 'Apagar', Icons.power_off),
-    ],
-    ActuatorType.siren => const [
-      _Command(ActuatorRunState.on, 'Activar', Icons.campaign_outlined),
+    ActuatorType.extractor => [
+      _Command(
+        ActuatorRunState.on,
+        english ? 'Turn on' : 'Encender',
+        Icons.power,
+      ),
       _Command(
         ActuatorRunState.off,
-        'Desactivar',
+        english ? 'Turn off' : 'Apagar',
+        Icons.power_off,
+      ),
+    ],
+    ActuatorType.siren => [
+      _Command(
+        ActuatorRunState.on,
+        english ? 'Activate' : 'Activar',
+        Icons.campaign_outlined,
+      ),
+      _Command(
+        ActuatorRunState.off,
+        english ? 'Deactivate' : 'Desactivar',
         Icons.notifications_off_outlined,
       ),
     ],
-    ActuatorType.barrier => const [
-      _Command(ActuatorRunState.deployed, 'Desplegar', Icons.open_in_full),
-      _Command(ActuatorRunState.retracted, 'Replegar', Icons.close_fullscreen),
+    ActuatorType.barrier => [
+      _Command(
+        ActuatorRunState.deployed,
+        english ? 'Deploy' : 'Desplegar',
+        Icons.open_in_full,
+      ),
+      _Command(
+        ActuatorRunState.retracted,
+        english ? 'Retract' : 'Replegar',
+        Icons.close_fullscreen,
+      ),
     ],
   };
 }

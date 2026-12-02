@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,43 +125,54 @@ class _ConfigureThresholdsPageState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Configurar umbrales',
+              tr(context, 'Configurar umbrales'),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Estos límites deciden cuándo hay exceso de gas o de ruido.',
+              tr(
+                context,
+                'Estos límites deciden cuándo hay exceso de gas o de ruido.',
+              ),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: AppColors.slate),
             ),
             const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _co2Controller,
-              decoration: const InputDecoration(
-                labelText: 'Límite de CO₂',
+              decoration: InputDecoration(
+                labelText: tr(context, 'Límite de CO₂'),
                 suffixText: 'ppm',
-                helperText: 'Entero de 1 a 50000 ppm. El cero no es válido.',
+                helperText: tr(
+                  context,
+                  'Entero de 1 a 50000 ppm. El cero no es válido.',
+                ),
                 helperMaxLines: 2,
               ),
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.next,
               enabled: !loading,
-              validator: FieldRules.co2Limit,
+              validator: (value) =>
+                  translatedError(context, FieldRules.co2Limit(value)),
             ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _noiseController,
-              decoration: const InputDecoration(
-                labelText: 'Límite de ruido',
+              decoration: InputDecoration(
+                labelText: tr(context, 'Límite de ruido'),
                 suffixText: 'dB',
-                helperText: 'Entero de 1 a 140 dB. El cero no es válido.',
+                helperText: tr(
+                  context,
+                  'Entero de 1 a 140 dB. El cero no es válido.',
+                ),
                 helperMaxLines: 2,
               ),
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
               enabled: !loading,
               onFieldSubmitted: loading ? null : (_) => _submit(),
-              validator: FieldRules.noiseLimit,
+              validator: (value) =>
+                  translatedError(context, FieldRules.noiseLimit(value)),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -170,7 +183,7 @@ class _ConfigureThresholdsPageState
               onPressed: loading ? null : _submit,
               child: loading
                   ? const SafePlantButtonProgress()
-                  : const Text('Guardar configuración'),
+                  : Text(tr(context, 'Guardar configuración')),
             ),
           ],
         ),
@@ -192,7 +205,10 @@ class _FormBanner extends StatelessWidget {
         const Icon(Icons.error_outline, color: AppColors.red),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Text(message, style: const TextStyle(color: AppColors.red)),
+          child: Text(
+            tr(context, message),
+            style: const TextStyle(color: AppColors.red),
+          ),
         ),
       ],
     );
@@ -211,22 +227,22 @@ class _SavedThresholds extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         Text(
-          'Configuración guardada',
+          tr(context, 'Configuración guardada'),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.md),
         Text('CO₂: ${thresholds.co2LimitPpm} ppm'),
         const SizedBox(height: AppSpacing.sm),
-        Text('Ruido: ${thresholds.noiseLimitDb} dB'),
+        Text('${tr(context, 'Ruido')}: ${thresholds.noiseLimitDb} dB'),
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
           onPressed: onEditAgain,
-          child: const Text('Configurar otra vez'),
+          child: Text(tr(context, 'Configurar otra vez')),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton(
           onPressed: () => context.pop(),
-          child: const Text('Volver a la ficha'),
+          child: Text(tr(context, 'Volver a la ficha')),
         ),
       ],
     );

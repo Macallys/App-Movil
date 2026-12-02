@@ -17,7 +17,7 @@ flutter build apk --debug
 
 ## Release
 
-La URL no va en el repositorio. La firma de publicación exige `android/key.properties`, que no se versiona. El detalle está en `docs/release.md`.
+La URL se inyecta con `--dart-define=API_BASE_URL`. El workflow de GitHub usa el API de SafePlant en Azure y publica el APK al cambiar de versión. Sin `android/key.properties`, el APK académico usa la firma de depuración; para Play Store se requiere una firma de publicación. El detalle está en `docs/release.md`.
 
 ```text
 flutter build apk --release --dart-define=API_BASE_URL=https://host-real

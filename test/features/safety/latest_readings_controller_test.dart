@@ -15,6 +15,34 @@ import 'package:safeplant_mobile/features/safety/presentation/providers/safety_p
 import 'package:safeplant_mobile/features/safety/domain/entities/actuator_state.dart';
 
 void main() {
+  test('concurrent refreshes do not duplicate an in-flight request', () async {
+    final pending = Completer<Result<LatestReadings>>();
+    final repository = _Repository(pending.future);
+    final container = ProviderContainer(
+      overrides: [
+        getLatestReadingsUseCaseProvider.overrideWithValue(
+          GetLatestReadings(repository),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(latestReadingsControllerProvider, (_, _) {});
+    final controller = container.read(
+      latestReadingsControllerProvider.notifier,
+    );
+    final first = controller.load('review-area');
+    await controller.load('review-area', refresh: true);
+    expect(repository.calls, 1);
+    pending.complete(Success(_readings()));
+    await first;
+    await controller.load('review-area', refresh: true);
+    expect(repository.calls, 2);
+    expect(
+      container.read(latestReadingsControllerProvider),
+      isA<LatestReadingsData>(),
+    );
+  });
+
   test('full readings move from initial to loading to data', () async {
     final pending = Completer<Result<LatestReadings>>();
     final container = _container(pending.future);
@@ -104,6 +132,7 @@ ProviderContainer _container(Future<Result<LatestReadings>> result) {
     ],
   );
   container.listen(latestReadingsControllerProvider, (_, _) {});
+  addTearDown(container.dispose);
   return container;
 }
 
@@ -134,6 +163,7 @@ class _Repository implements SafetyRepository {
   _Repository(this.pending);
 
   final Future<Result<LatestReadings>> pending;
+  int calls = 0;
 
   @override
   Future<Result<List<AreaOperationalStatus>>> getOperationalStatus() {
@@ -142,6 +172,7 @@ class _Repository implements SafetyRepository {
 
   @override
   Future<Result<LatestReadings>> getLatestReadings({required String areaId}) {
+    calls++;
     return pending;
   }
 

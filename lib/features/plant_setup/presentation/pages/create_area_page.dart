@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,43 +70,50 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Nueva área',
+                    tr(context, 'Nueva área'),
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre del área',
-                      helperText: 'Hasta 120 caracteres',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Nombre del área'),
+                      helperText: tr(context, 'Hasta 120 caracteres'),
                     ),
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.sentences,
                     enabled: !loading,
-                    validator: FieldRules.areaName,
+                    validator: (value) =>
+                        translatedError(context, FieldRules.areaName(value)),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(
-                      labelText: 'Ubicación',
-                      helperText: 'Hasta 200 caracteres',
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'Ubicación'),
+                      helperText: tr(context, 'Hasta 200 caracteres'),
                     ),
                     textInputAction: TextInputAction.done,
                     textCapitalization: TextCapitalization.sentences,
                     enabled: !loading,
-                    validator: FieldRules.areaLocation,
+                    validator: (value) => translatedError(
+                      context,
+                      FieldRules.areaLocation(value),
+                    ),
                   ),
                   if (message != null) ...[
                     const SizedBox(height: AppSpacing.md),
-                    Text(message, style: const TextStyle(color: AppColors.red)),
+                    Text(
+                      tr(context, message),
+                      style: const TextStyle(color: AppColors.red),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   FilledButton(
                     onPressed: loading ? null : _submit,
                     child: loading
                         ? const SafePlantButtonProgress()
-                        : const Text('Crear área'),
+                        : Text(tr(context, 'Crear área')),
                   ),
                 ],
               ),
@@ -113,7 +122,7 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Área creada',
+                  tr(context, 'Área creada'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -125,7 +134,7 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
                   onPressed: () {
                     context.push(RouteNames.areaSetup(created.id));
                   },
-                  child: const Text('Ver ficha'),
+                  child: Text(tr(context, 'Ver ficha')),
                 ),
               ],
             ),

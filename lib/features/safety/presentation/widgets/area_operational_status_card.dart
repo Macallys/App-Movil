@@ -49,9 +49,9 @@ class AreaOperationalStatusCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
-              Text('CO₂: ${measureLabel(status.co2Ppm, 'ppm')}'),
+              Text('CO₂: ${measureLabel(status.co2Ppm, 'ppm', language)}'),
               Text(
-                '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(status.noiseDb, 'dB')}',
+                '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(status.noiseDb, 'dB', language)}',
               ),
               Text(
                 '${tx(context, 'Presencia', 'Presence')}: ${presenceLabel(status.presenceState, language)}',
@@ -60,7 +60,7 @@ class AreaOperationalStatusCard extends StatelessWidget {
               SeverityLabel(severity: status.severity),
               if (status.alertActive) ...[
                 const SizedBox(height: AppSpacing.sm),
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.campaign_outlined,
@@ -70,7 +70,7 @@ class AreaOperationalStatusCard extends StatelessWidget {
                     SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(
-                        'Alerta activa',
+                        tr(context, 'Alerta activa'),
                         style: TextStyle(color: AppColors.red),
                       ),
                     ),

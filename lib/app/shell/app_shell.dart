@@ -18,6 +18,8 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   SafetyDashboardController? _dashboard;
+  bool _safetyVisible = false;
+  bool _foreground = true;
 
   @override
   void initState() {
@@ -29,7 +31,7 @@ class _AppShellState extends ConsumerState<AppShell>
       }
       final controller = ref.read(safetyDashboardControllerProvider.notifier);
       _dashboard = controller;
-      controller.startPolling();
+      _applyPolling();
     });
   }
 
@@ -46,21 +48,33 @@ class _AppShellState extends ConsumerState<AppShell>
     if (controller == null) {
       return;
     }
-    switch (state) {
-      case AppLifecycleState.resumed:
-        controller.startPolling();
-        controller.load(refresh: true);
-      case AppLifecycleState.inactive ||
-          AppLifecycleState.paused ||
-          AppLifecycleState.hidden ||
-          AppLifecycleState.detached:
-        controller.stopPolling();
+    _foreground = state == AppLifecycleState.resumed;
+    _applyPolling();
+    if (_foreground && _safetyVisible) {
+      controller.load(refresh: true);
+    }
+  }
+
+  void _applyPolling() {
+    if (_foreground && _safetyVisible) {
+      _dashboard?.startPolling();
+    } else {
+      _dashboard?.stopPolling();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
+    final safetyVisible =
+        location == RouteNames.safety ||
+        location.startsWith('${RouteNames.safety}/');
+    if (safetyVisible != _safetyVisible) {
+      _safetyVisible = safetyVisible;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyPolling();
+      });
+    }
     final selectedIndex = location.startsWith(RouteNames.profile)
         ? 2
         : location.startsWith(RouteNames.plantSetup)

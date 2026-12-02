@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,14 +70,14 @@ class _DeviceInventoryPageState extends ConsumerState<DeviceInventoryPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('¿Revocar este dispositivo?'),
-          content: const Text(
-            'El dispositivo dejará de tener credenciales válidas.',
+          title: Text(tr(context, '¿Revocar este dispositivo?')),
+          content: Text(
+            tr(context, 'El dispositivo dejará de tener credenciales válidas.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(tr(context, 'Cancelar')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -83,7 +85,7 @@ class _DeviceInventoryPageState extends ConsumerState<DeviceInventoryPage> {
                 foregroundColor: AppColors.white,
               ),
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Revocar'),
+              child: Text(tr(context, 'Revocar')),
             ),
           ],
         );
@@ -145,12 +147,15 @@ class _InventoryList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Inventario de dispositivos',
+                tr(context, 'Inventario de dispositivos'),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               if (feedback != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(feedback, style: const TextStyle(color: AppColors.red)),
+                Text(
+                  tr(context, feedback),
+                  style: const TextStyle(color: AppColors.red),
+                ),
               ],
               const SizedBox(height: AppSpacing.md),
             ],

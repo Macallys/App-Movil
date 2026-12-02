@@ -28,6 +28,7 @@ class EnvironmentalAlertCard extends ConsumerWidget {
         return;
       }
       ref.invalidate(latestReadingsLookupProvider(alert.areaId));
+      ref.invalidate(areaSetupLookupProvider(alert.areaId));
     });
     final area = switch (dashboard) {
       SafetyDashboardData(:final areas) => _match(areas),
@@ -45,11 +46,13 @@ class EnvironmentalAlertCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              area?.name ?? tx(context, 'Área sin nombre', 'Unnamed area'),
+              area?.name ??
+                  setup.asData?.value?.name ??
+                  tx(context, 'Área sin nombre', 'Unnamed area'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Área: ${alert.areaId}'),
+            Text('${tx(context, 'Área', 'Area')}: ${alert.areaId}'),
             const SizedBox(height: AppSpacing.sm),
             Text(
               alert.isOpen
@@ -60,7 +63,9 @@ class EnvironmentalAlertCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Inicio: ${formatStatusDate(alert.raisedAt)}'),
+            Text(
+              '${tx(context, 'Inicio', 'Started')}: ${formatStatusDate(alert.raisedAt)}',
+            ),
             if (alert.withdrawnAt != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -73,7 +78,7 @@ class EnvironmentalAlertCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (area == null)
+            if (area == null && readings.asData?.value == null)
               Text(
                 tx(
                   context,
@@ -82,10 +87,14 @@ class EnvironmentalAlertCard extends ConsumerWidget {
                 ),
               )
             else ...[
-              Text('CO₂: ${measureLabel(area.co2Ppm, 'ppm')}'),
-              Text('Ruido: ${measureLabel(area.noiseDb, 'dB')}'),
               Text(
-                '${tx(context, 'Presencia', 'Presence')}: ${presenceLabel(area.presenceState, language)}',
+                'CO₂: ${measureLabel(readings.asData?.value?.carbonDioxide?.ppm ?? area?.co2Ppm, 'ppm', language)}',
+              ),
+              Text(
+                '${tx(context, 'Ruido', 'Noise')}: ${measureLabel(readings.asData?.value?.noise?.db ?? area?.noiseDb, 'dB', language)}',
+              ),
+              Text(
+                '${tx(context, 'Presencia', 'Presence')}: ${presenceLabel(readings.asData?.value?.presence?.state ?? area?.presenceState, language)}',
               ),
             ],
             const SizedBox(height: AppSpacing.md),
@@ -100,6 +109,28 @@ class EnvironmentalAlertCard extends ConsumerWidget {
               area: area,
               language: language,
             ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              tx(context, 'Actuadores del área', 'Area actuators'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (area == null)
+              Text(
+                tx(
+                  context,
+                  'El estado de los actuadores no está disponible.',
+                  'Actuator status is not available.',
+                ),
+              )
+            else if (area.actuators.isEmpty)
+              Text(tx(context, 'Sin actuadores', 'No actuators'))
+            else
+              for (final actuator in area.actuators)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(actuatorSummary(actuator, language)),
+                ),
           ],
         ),
       ),
@@ -157,7 +188,7 @@ class _SetupBody extends StatelessWidget {
             Text(
               readingAgainstLimit(
                 name: 'CO₂',
-                value: area?.co2Ppm,
+                value: latest?.carbonDioxide?.ppm ?? area?.co2Ppm,
                 unit: 'ppm',
                 limit: value.co2LimitPpm,
                 language: language,
@@ -167,7 +198,7 @@ class _SetupBody extends StatelessWidget {
             Text(
               readingAgainstLimit(
                 name: language == AppLanguage.english ? 'Noise' : 'Ruido',
-                value: area?.noiseDb,
+                value: latest?.noise?.db ?? area?.noiseDb,
                 unit: 'dB',
                 limit: value.noiseLimitDb,
                 language: language,
@@ -178,8 +209,8 @@ class _SetupBody extends StatelessWidget {
               Text(
                 tx(
                   context,
-                  'Esta área no tiene sensores registrados.',
-                  'This area has no registered sensors.',
+                  'Esta área no tiene dispositivos registrados.',
+                  'This area has no registered devices.',
                 ),
               )
             else
@@ -201,6 +232,9 @@ class _SetupBody extends StatelessWidget {
     final kind = device.kind == DeviceKind.sensor
         ? tx(context, 'Sensor', 'Sensor')
         : tx(context, 'Actuador', 'Actuator');
+    if (device.kind == DeviceKind.actuator) {
+      return '$kind ${device.deviceId}: ${tx(context, 'el API no informa el estado por identificador; consulta los estados por tipo más abajo', 'the API does not report status by device ID; see the states by type below')}';
+    }
     final reading = _readingFor(device.deviceId, latest);
     final status =
         reading ?? tx(context, 'sin lectura reciente', 'no recent reading');

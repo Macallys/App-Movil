@@ -147,8 +147,8 @@ class _AlertsList extends StatelessWidget {
                 ),
                 if (refreshError) ...[
                   const SizedBox(height: AppSpacing.md),
-                  const Text(
-                    'No se pudo actualizar las alertas.',
+                  Text(
+                    tr(context, 'No se pudo actualizar las alertas.'),
                     style: TextStyle(color: AppColors.red),
                   ),
                 ],

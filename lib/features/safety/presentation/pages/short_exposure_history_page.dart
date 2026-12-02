@@ -124,8 +124,8 @@ class _HistoryList extends StatelessWidget {
                 ),
                 if (refreshError) ...[
                   const SizedBox(height: AppSpacing.md),
-                  const Text(
-                    'No se pudo actualizar el riesgo reciente.',
+                  Text(
+                    tr(context, 'No se pudo actualizar el riesgo reciente.'),
                     style: TextStyle(color: AppColors.red),
                   ),
                 ],

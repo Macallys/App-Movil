@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +72,7 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
         state is ResetCredentialsFailed;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Restablecer contraseña')),
+      appBar: AppBar(title: Text(tr(context, 'Restablecer contraseña'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: formScrollPadding(context),
@@ -81,23 +83,27 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
               children: [
                 TextFormField(
                   controller: _tokenController,
-                  decoration: const InputDecoration(
-                    labelText: 'Código de recuperación',
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Código de recuperación'),
                   ),
                   enabled: !loading && !completed,
-                  validator: FieldRules.recoveryCode,
+                  validator: (value) =>
+                      translatedError(context, FieldRules.recoveryCode(value)),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _passwordController,
                   decoration: InputDecoration(
-                    labelText: 'Nueva contraseña',
-                    helperText: 'Se guarda tal como la escribes, incluidos los espacios.',
+                    labelText: tr(context, 'Nueva contraseña'),
+                    helperText: tr(
+                      context,
+                      'Se guarda tal como la escribes, incluidos los espacios.',
+                    ),
                     helperMaxLines: 2,
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword
-                          ? 'Mostrar contraseña'
-                          : 'Ocultar contraseña',
+                          ? tr(context, 'Mostrar contraseña')
+                          : tr(context, 'Ocultar contraseña'),
                       onPressed: loading || completed
                           ? null
                           : () {
@@ -114,17 +120,20 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                   ),
                   obscureText: _obscurePassword,
                   enabled: !loading && !completed,
-                  validator: FieldRules.requiredPassword,
+                  validator: (value) => translatedError(
+                    context,
+                    FieldRules.requiredPassword(value),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _confirmController,
                   decoration: InputDecoration(
-                    labelText: 'Confirmar contraseña',
+                    labelText: tr(context, 'Confirmar contraseña'),
                     suffixIcon: IconButton(
                       tooltip: _obscureConfirm
-                          ? 'Mostrar contraseña'
-                          : 'Ocultar contraseña',
+                          ? tr(context, 'Mostrar contraseña')
+                          : tr(context, 'Ocultar contraseña'),
                       onPressed: loading || completed
                           ? null
                           : () {
@@ -141,15 +150,15 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                   ),
                   obscureText: _obscureConfirm,
                   enabled: !loading && !completed,
-                  validator: (value) => FieldRules.confirmPassword(
-                    value,
-                    _passwordController.text,
+                  validator: (value) => translatedError(
+                    context,
+                    FieldRules.confirmPassword(value, _passwordController.text),
                   ),
                 ),
                 if (message != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    message,
+                    tr(context, message),
                     style: TextStyle(
                       color: isError ? AppColors.red : AppColors.navy,
                     ),
@@ -161,7 +170,7 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                     onPressed: () {
                       context.go(RouteNames.signIn);
                     },
-                    child: const Text('Ir a iniciar sesión'),
+                    child: Text(tr(context, 'Ir a iniciar sesión')),
                   )
                 else
                   FilledButton(
@@ -169,7 +178,7 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                     onPressed: loading ? null : _submit,
                     child: loading
                         ? const SafePlantButtonProgress()
-                        : const Text('Restablecer contraseña'),
+                        : Text(tr(context, 'Restablecer contraseña')),
                   ),
               ],
             ),

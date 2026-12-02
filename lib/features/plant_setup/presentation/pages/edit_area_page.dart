@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,7 +90,7 @@ class _EditAreaPageState extends ConsumerState<EditAreaPage> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Editar área')),
+      appBar: AppBar(title: Text(tr(context, 'Editar área'))),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: formScrollPadding(context),
@@ -99,37 +101,42 @@ class _EditAreaPageState extends ConsumerState<EditAreaPage> {
             children: [
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre',
-                  helperText: 'Hasta 120 caracteres',
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Nombre'),
+                  helperText: tr(context, 'Hasta 120 caracteres'),
                 ),
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.sentences,
                 enabled: !loading,
-                validator: FieldRules.areaName,
+                validator: (value) =>
+                    translatedError(context, FieldRules.areaName(value)),
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Ubicación',
-                  helperText: 'Hasta 200 caracteres',
+                decoration: InputDecoration(
+                  labelText: tr(context, 'Ubicación'),
+                  helperText: tr(context, 'Hasta 200 caracteres'),
                 ),
                 textInputAction: TextInputAction.done,
                 textCapitalization: TextCapitalization.sentences,
                 enabled: !loading,
-                validator: FieldRules.areaLocation,
+                validator: (value) =>
+                    translatedError(context, FieldRules.areaLocation(value)),
               ),
               if (message != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(message, style: const TextStyle(color: AppColors.red)),
+                Text(
+                  tr(context, message),
+                  style: const TextStyle(color: AppColors.red),
+                ),
               ],
               const SizedBox(height: AppSpacing.lg),
               FilledButton(
                 onPressed: loading ? null : _submit,
                 child: loading
                     ? const SafePlantButtonProgress()
-                    : const Text('Guardar cambios'),
+                    : Text(tr(context, 'Guardar cambios')),
               ),
             ],
           ),

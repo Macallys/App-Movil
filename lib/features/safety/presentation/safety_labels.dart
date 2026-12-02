@@ -37,9 +37,13 @@ Color severityColor(ExposureSeverity severity, ColorScheme scheme) {
   };
 }
 
-String measureLabel(num? value, String unit) {
+String measureLabel(
+  num? value,
+  String unit, [
+  AppLanguage language = AppLanguage.spanish,
+]) {
   if (value == null) {
-    return 'Sin datos';
+    return language == AppLanguage.english ? 'No data' : 'Sin datos';
   }
   return '${_number(value)} $unit';
 }

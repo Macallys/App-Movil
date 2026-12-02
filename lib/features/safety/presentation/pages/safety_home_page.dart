@@ -8,6 +8,7 @@ import '../../../../core/shared/widgets/safeplant_status_view.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/safety_providers.dart';
+import '../safety_labels.dart';
 import '../widgets/area_operational_status_card.dart';
 import 'safety_area_detail_page.dart';
 
@@ -85,7 +86,11 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
                 actionLabel: 'Reintentar',
                 onAction: _retry,
               ),
-              SafetyDashboardData(:final areas, :final refreshError) =>
+              SafetyDashboardData(
+                :final areas,
+                :final refreshError,
+                :final checkedAt,
+              ) =>
                 RefreshIndicator(
                   onRefresh: () {
                     return ref
@@ -99,6 +104,7 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _DashboardHeading(
+                          checkedAt: checkedAt,
                           areaCount: areas.length,
                           alertCount: areas
                               .where((area) => area.alertActive)
@@ -112,8 +118,11 @@ class _SafetyHomePageState extends ConsumerState<SafetyHomePage> {
                         ),
                         if (refreshError) ...[
                           const SizedBox(height: AppSpacing.md),
-                          const Text(
-                            'No se pudo obtener el estado operativo.',
+                          Text(
+                            tr(
+                              context,
+                              'No se pudo obtener el estado operativo.',
+                            ),
                             style: TextStyle(color: AppColors.red),
                           ),
                         ],
@@ -208,10 +217,15 @@ class _ActiveAlertsEntry extends StatelessWidget {
 }
 
 class _DashboardHeading extends StatelessWidget {
-  const _DashboardHeading({required this.areaCount, required this.alertCount});
+  const _DashboardHeading({
+    required this.areaCount,
+    required this.alertCount,
+    this.checkedAt,
+  });
 
   final int areaCount;
   final int alertCount;
+  final DateTime? checkedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +243,10 @@ class _DashboardHeading extends StatelessWidget {
               : tx(context, 'Sin alertas activas', 'No active alerts'),
         ),
         Text('${tx(context, 'Áreas', 'Areas')}: $areaCount'),
+        if (checkedAt != null)
+          Text(
+            '${tx(context, 'Última consulta al servidor', 'Last server check')}: ${formatStatusDate(checkedAt!)}',
+          ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           tx(

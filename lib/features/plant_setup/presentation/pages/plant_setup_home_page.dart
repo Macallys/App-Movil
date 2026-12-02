@@ -52,16 +52,19 @@ class _PlantSetupHomePageState extends ConsumerState<PlantSetupHomePage> {
         FilledButton.icon(
           onPressed: () => context.push(RouteNames.createArea),
           icon: const Icon(Icons.add),
-          label: const Text('Nueva área'),
+          label: Text(tr(context, 'Nueva área')),
         ),
         const SizedBox(height: AppSpacing.md),
         FilledButton.icon(
           onPressed: () => context.push(RouteNames.deviceInventory),
           icon: const Icon(Icons.devices_outlined),
-          label: const Text('Inventario de dispositivos'),
+          label: Text(tr(context, 'Inventario de dispositivos')),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('Áreas', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          tr(context, 'Áreas'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.sm),
         _AreasSection(
           state: areas,
@@ -87,7 +90,7 @@ class _AreasSection extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Center(child: CircularProgressIndicator()),
       ),
-      PlantAreasEmpty() => const Text('No hay áreas.'),
+      PlantAreasEmpty() => Text(tr(context, 'No hay áreas.')),
       PlantAreasNetworkError() => _AreasMessage(
         'No se pudo conectar con el servidor.',
         onRetry: onRetry,
@@ -118,7 +121,7 @@ class _AreaTile extends StatelessWidget {
     return Card(
       child: ListTile(
         title: Text(area.name),
-        subtitle: const Text('Ver umbrales y dispositivos'),
+        subtitle: Text(tr(context, 'Ver umbrales y dispositivos')),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(RouteNames.areaSetup(area.id)),
       ),
@@ -137,9 +140,12 @@ class _AreasMessage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(message, style: const TextStyle(color: AppColors.red)),
+        Text(
+          tr(context, message),
+          style: const TextStyle(color: AppColors.red),
+        ),
         const SizedBox(height: AppSpacing.sm),
-        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        TextButton(onPressed: onRetry, child: Text(tr(context, 'Reintentar'))),
       ],
     );
   }

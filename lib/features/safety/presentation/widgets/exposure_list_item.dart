@@ -19,7 +19,7 @@ class ExposureListItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Área: ${exposure.areaId}'),
+            Text('${tx(context, 'Área', 'Area')}: ${exposure.areaId}'),
             const SizedBox(height: AppSpacing.sm),
             Text(
               exposure.isOpen
@@ -30,10 +30,14 @@ class ExposureListItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Inicio: ${formatStatusDate(exposure.raisedAt)}'),
+            Text(
+              '${tx(context, 'Inicio', 'Started')}: ${formatStatusDate(exposure.raisedAt)}',
+            ),
             if (exposure.withdrawnAt != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text('Retiro: ${formatStatusDate(exposure.withdrawnAt!)}'),
+              Text(
+                '${tx(context, 'Retiro', 'Cleared')}: ${formatStatusDate(exposure.withdrawnAt!)}',
+              ),
             ],
           ],
         ),

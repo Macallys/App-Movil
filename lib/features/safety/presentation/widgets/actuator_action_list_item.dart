@@ -22,7 +22,10 @@ class ActuatorActionListItem extends StatelessWidget {
             Text(actuatorTypeLabel(action.type, AppLanguageScope.of(context))),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              action.succeeded ? 'Resultado: Aplicado' : 'Resultado: Fallo',
+              tr(
+                context,
+                action.succeeded ? 'Resultado: Aplicado' : 'Resultado: Fallo',
+              ),
               style: TextStyle(
                 color: action.succeeded ? AppColors.green : AppColors.red,
               ),

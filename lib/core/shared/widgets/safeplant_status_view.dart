@@ -1,3 +1,5 @@
+import '../../l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
@@ -30,13 +32,16 @@ class SafePlantStatusView extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
           ],
           Text(
-            message,
+            tr(context, message),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            FilledButton(
+              onPressed: onAction,
+              child: Text(tr(context, actionLabel!)),
+            ),
           ],
         ],
       ),

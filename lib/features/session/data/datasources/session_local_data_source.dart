@@ -13,10 +13,8 @@ class SessionLocalDataSource {
     await storage.saveAccessToken(session.accessToken);
     await storage.saveRole(mapper.roleName(session.role));
     await storage.saveExpiresAt(session.expiresAt.toUtc().toIso8601String());
-    final email = session.email;
-    if (email != null && email.isNotEmpty) {
-      await storage.saveEmail(email);
-    }
+    // A legacy session must not inherit another account's stored email.
+    await storage.saveEmail(session.email ?? '');
   }
 
   Future<Session?> read() async {

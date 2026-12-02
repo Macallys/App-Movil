@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,7 +85,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   const _BrandMark(),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'MONITOREO INDUSTRIAL',
+                    tr(context, 'MONITOREO INDUSTRIAL'),
                     style: textTheme.labelMedium?.copyWith(
                       color: AppColors.blue,
                       fontWeight: FontWeight.w600,
@@ -91,12 +93,15 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Tu planta segura,\nestés donde estés.',
+                    tr(context, 'Tu planta segura,\nestés donde estés.'),
                     style: textTheme.titleLarge,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Ingresa a SafePlant con tus credenciales de equipo.',
+                    tr(
+                      context,
+                      'Ingresa a SafePlant con tus credenciales de equipo.',
+                    ),
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.slate,
                     ),
@@ -110,27 +115,30 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         children: [
                           TextFormField(
                             controller: _emailController,
-                            decoration: const InputDecoration(
-                              labelText: 'Correo corporativo',
-                              hintText: 'tu.nombre@empresa.com',
+                            decoration: InputDecoration(
+                              labelText: tr(context, 'Correo corporativo'),
+                              hintText: tr(context, 'tu.nombre@empresa.com'),
                               prefixIcon: Icon(Icons.alternate_email),
                             ),
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.email],
                             textInputAction: TextInputAction.next,
                             enabled: !loading,
-                            validator: FieldRules.email,
+                            validator: (value) => translatedError(
+                              context,
+                              FieldRules.email(value),
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           TextFormField(
                             controller: _passwordController,
                             decoration: InputDecoration(
-                              labelText: 'Contraseña',
+                              labelText: tr(context, 'Contraseña'),
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'Mostrar contraseña'
-                                    : 'Ocultar contraseña',
+                                    ? tr(context, 'Mostrar contraseña')
+                                    : tr(context, 'Ocultar contraseña'),
                                 onPressed: loading
                                     ? null
                                     : () {
@@ -148,12 +156,15 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             obscureText: _obscurePassword,
                             autofillHints: const [AutofillHints.password],
                             enabled: !loading,
-                            validator: FieldRules.requiredPassword,
+                            validator: (value) => translatedError(
+                              context,
+                              FieldRules.requiredPassword(value),
+                            ),
                           ),
                           if (message != null) ...[
                             const SizedBox(height: AppSpacing.md),
                             Text(
-                              message,
+                              tr(context, message),
                               style: TextStyle(color: messageColor),
                             ),
                           ],
@@ -162,7 +173,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             onPressed: loading ? null : _submit,
                             child: loading
                                 ? const SafePlantButtonProgress()
-                                : const Text('Iniciar sesión'),
+                                : Text(tr(context, 'Iniciar sesión')),
                           ),
                         ],
                       ),
@@ -175,7 +186,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         : () {
                             context.push(RouteNames.recovery);
                           },
-                    child: const Text('¿Olvidaste tu contraseña?'),
+                    child: Text(tr(context, '¿Olvidaste tu contraseña?')),
                   ),
                 ],
               ),
@@ -215,7 +226,7 @@ class _BrandMark extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               Text(
-                'BY MACALLYS',
+                tx(context, 'POR MACALLYS', 'BY MACALLYS'),
                 style: Theme.of(context).textTheme.labelMedium
                     ?.copyWith(color: AppColors.slate),
               ),

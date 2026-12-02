@@ -29,10 +29,17 @@ final class SafetyDashboardFailure extends SafetyDashboardState {
 }
 
 final class SafetyDashboardData extends SafetyDashboardState {
-  const SafetyDashboardData({required this.areas, this.refreshError = false});
+  const SafetyDashboardData({
+    required this.areas,
+    this.refreshError = false,
+    this.checkedAt,
+  });
 
   final List<AreaOperationalStatus> areas;
   final bool refreshError;
+
+  /// Time of the API response, not the timestamp of a sensor measurement.
+  final DateTime? checkedAt;
 }
 
 class SafetyDashboardController extends Notifier<SafetyDashboardState> {
@@ -80,10 +87,14 @@ class SafetyDashboardController extends Notifier<SafetyDashboardState> {
       state = switch (result) {
         Success(:final value) when value.isEmpty =>
           const SafetyDashboardEmpty(),
-        Success(:final value) => SafetyDashboardData(areas: value),
+        Success(:final value) => SafetyDashboardData(
+          areas: value,
+          checkedAt: DateTime.now(),
+        ),
         FailureResult() when refresh && kept != null => SafetyDashboardData(
           areas: kept.areas,
           refreshError: true,
+          checkedAt: kept.checkedAt,
         ),
         FailureResult(:final failure) => switch (failure) {
           UnauthorizedFailure() => const SafetyDashboardUnauthorized(),
