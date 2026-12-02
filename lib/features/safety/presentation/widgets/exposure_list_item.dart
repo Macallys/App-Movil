@@ -19,7 +19,10 @@ class ExposureListItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${tx(context, 'Área', 'Area')}: ${exposure.areaId}'),
+            Text(
+              tx(context, 'Exposición ambiental', 'Environmental exposure'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               exposure.isOpen
