@@ -13,7 +13,8 @@ final class SafetyDashboardLoading extends SafetyDashboardState {
 }
 
 final class SafetyDashboardEmpty extends SafetyDashboardState {
-  const SafetyDashboardEmpty();
+  const SafetyDashboardEmpty({this.checkedAt});
+  final DateTime? checkedAt;
 }
 
 final class SafetyDashboardUnauthorized extends SafetyDashboardState {
@@ -85,8 +86,9 @@ class SafetyDashboardController extends Notifier<SafetyDashboardState> {
       final latest = state;
       final kept = latest is SafetyDashboardData ? latest : preserved;
       state = switch (result) {
-        Success(:final value) when value.isEmpty =>
-          const SafetyDashboardEmpty(),
+        Success(:final value) when value.isEmpty => SafetyDashboardEmpty(
+          checkedAt: DateTime.now(),
+        ),
         Success(:final value) => SafetyDashboardData(
           areas: value,
           checkedAt: DateTime.now(),

@@ -52,8 +52,8 @@ String actuatorSummary(
   ActuatorState actuator, [
   AppLanguage language = AppLanguage.spanish,
 ]) {
-  return '${actuatorTypeLabel(actuator.type, language)} — '
-      '${runStateLabel(actuator.runState, language)} — '
+  return '${actuatorTypeLabel(actuator.type, language)}: '
+      '${runStateLabel(actuator.runState, language)} · '
       '${modeLabel(actuator.mode, language)}';
 }
 

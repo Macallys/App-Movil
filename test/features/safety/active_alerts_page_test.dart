@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeplant_mobile/core/error/failure.dart';
 import 'package:safeplant_mobile/core/error/result.dart';
+import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_setup.dart';
+import 'package:safeplant_mobile/features/plant_setup/presentation/providers/plant_setup_providers.dart';
 import 'package:safeplant_mobile/features/safety/application/use_cases/get_active_alerts.dart';
 import 'package:safeplant_mobile/features/safety/domain/entities/actuator_action.dart';
 import 'package:safeplant_mobile/features/safety/domain/entities/actuator_state.dart';
@@ -32,14 +34,15 @@ void main() {
     );
 
     expect(find.text('Alertas activas'), findsOneWidget);
-    expect(find.text('Área: area-2'), findsOneWidget);
-    expect(find.text('Área: area-1'), findsOneWidget);
+    expect(find.text('Zona area-2'), findsOneWidget);
+    expect(find.text('Zona area-1'), findsOneWidget);
+    expect(find.text('Área: area-2'), findsNothing);
     expect(find.text('Alerta abierta'), findsNWidgets(2));
     expect(find.text('Inicio: ${formatStatusDate(newer)}'), findsOneWidget);
     expect(find.text('Inicio: ${formatStatusDate(older)}'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Área: area-2')).dy,
-      lessThan(tester.getTopLeft(find.text('Área: area-1')).dy),
+      tester.getTopLeft(find.text('Zona area-2')).dy,
+      lessThan(tester.getTopLeft(find.text('Zona area-1')).dy),
     );
   });
 
@@ -57,13 +60,13 @@ void main() {
     ]);
     await _pump(tester, repository);
 
-    await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+    await tester.dragFrom(const Offset(100, 100), const Offset(0, 2000));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
     expect(repository.calls, 2);
-    expect(find.text('Área: area-9'), findsOneWidget);
+    expect(find.text('Zona area-9'), findsOneWidget);
   });
 
   testWidgets('a background refresh failure keeps the visible alerts', (
@@ -78,7 +81,7 @@ void main() {
     await tester.pump(const Duration(seconds: 15));
     await tester.pumpAndSettle();
 
-    expect(find.text('Área: area-1'), findsOneWidget);
+    expect(find.text('Zona area-1'), findsOneWidget);
     expect(find.text('No se pudo obtener las alertas activas.'), findsNothing);
   });
 }
@@ -88,10 +91,26 @@ Future<void> _pump(
   _Repository repository, {
   String? areaId,
 }) {
+  tester.view.physicalSize = const Size(800, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   return tester
       .pumpWidget(
         ProviderScope(
           overrides: [
+            safetyDashboardControllerProvider.overrideWith(_NoDashboard.new),
+            areaSetupLookupProvider.overrideWith(
+              (ref, id) async => AreaSetup(
+                id: id,
+                name: 'Zona $id',
+                location: 'Prueba',
+                co2LimitPpm: 1000,
+                noiseLimitDb: 85,
+                devices: const [],
+              ),
+            ),
+            latestReadingsLookupProvider.overrideWith((ref, id) async => null),
             getActiveAlertsUseCaseProvider.overrideWithValue(
               GetActiveAlerts(repository),
             ),
@@ -100,6 +119,11 @@ Future<void> _pump(
         ),
       )
       .then((_) => tester.pumpAndSettle());
+}
+
+class _NoDashboard extends SafetyDashboardController {
+  @override
+  SafetyDashboardState build() => const SafetyDashboardNetworkError();
 }
 
 EnvironmentalAlert _alert(

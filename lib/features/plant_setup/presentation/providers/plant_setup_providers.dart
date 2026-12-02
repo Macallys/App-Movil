@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../safety/presentation/providers/safety_providers.dart';
 import '../../../../core/error/result.dart';
 import '../../../session/presentation/providers/session_providers.dart';
 import '../../application/use_cases/configure_thresholds.dart';

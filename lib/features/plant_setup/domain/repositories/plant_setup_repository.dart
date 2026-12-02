@@ -9,6 +9,7 @@ import '../entities/industrial_area.dart';
 import '../entities/issued_device.dart';
 
 abstract class PlantSetupRepository {
+  Future<Result<Unit>> deleteArea({required String areaId});
   Future<Result<IndustrialArea>> createArea({
     required String name,
     required String location,

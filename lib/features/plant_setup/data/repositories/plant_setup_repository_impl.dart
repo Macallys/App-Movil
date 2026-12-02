@@ -27,6 +27,16 @@ class PlantSetupRepositoryImpl implements PlantSetupRepository {
     required this.associationMapper,
   });
 
+  @override
+  Future<Result<Unit>> deleteArea({required String areaId}) async {
+    try {
+      await remote.deleteArea(areaId: areaId);
+      return const Success(Unit());
+    } on ApiException catch (error) {
+      return FailureResult(_map(error));
+    }
+  }
+
   final PlantSetupRemoteDataSource remote;
   final IndustrialAreaMapper areaMapper;
   final AreaSetupMapper setupMapper;

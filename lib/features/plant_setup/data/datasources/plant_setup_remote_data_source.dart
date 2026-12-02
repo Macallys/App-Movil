@@ -20,6 +20,10 @@ class PlantSetupRemoteDataSource {
 
   static const _createAreaPath = '/api/v1/areas';
 
+  Future<void> deleteArea({required String areaId}) {
+    return _client.delete('/api/v1/areas/${Uri.encodeComponent(areaId)}');
+  }
+
   final ApiClient _client;
 
   Future<IndustrialAreaDto> createArea({

@@ -64,6 +64,14 @@ class ConfigureThresholdsController extends Notifier<ConfigureThresholdsState> {
           co2LimitPpm: co2LimitPpm,
           noiseLimitDb: noiseLimitDb,
         );
+    if (!ref.mounted) return;
+    if (result is Success<AreaThresholds>) {
+      ref.invalidate(areaSetupLookupProvider(areaId));
+      ref.invalidate(latestReadingsLookupProvider(areaId));
+      ref.invalidate(activeAlertsControllerProvider);
+      // Trigger a new query immediately instead of waiting for the polling interval.
+      ref.read(safetyDashboardControllerProvider.notifier).load(refresh: true);
+    }
     state = switch (result) {
       Success(:final value) => ConfigureThresholdsSaved(value),
       FailureResult(:final failure) => switch (failure) {

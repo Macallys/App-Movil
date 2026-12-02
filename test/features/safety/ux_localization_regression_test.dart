@@ -44,6 +44,51 @@ AreaOperationalStatus _area({bool alert = true}) => AreaOperationalStatus(
 );
 
 void main() {
+  for (final width in [320.0, 390.0, 720.0]) {
+    testWidgets(
+      'dashboard, navigation and profile fit width $width with larger text',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const email = 'supervisor.con.correo.largo@safeplant.example.com';
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              restoreSessionUseCaseProvider.overrideWithValue(
+                ScriptedRestore(
+                  SessionRestored(
+                    Session(
+                      accessToken: 'test-only',
+                      role: UserRole.supervisor,
+                      expiresAt: DateTime.utc(2099),
+                      email: email,
+                    ),
+                  ),
+                ),
+              ),
+              getOperationalStatusUseCaseProvider.overrideWithValue(_Status()),
+            ],
+            child: const SafePlantApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Áreas'), findsOneWidget);
+        expect(find.text('Última consulta'), findsOneWidget);
+        expect(find.text('Alertas activas'), findsWidgets);
+        expect(find.text('Configuración'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Perfil'));
+        await tester.pumpAndSettle();
+        expect(find.text(email), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
   testWidgets('dashboard polls without gestures and stops outside Safety', (
     tester,
   ) async {
@@ -108,6 +153,10 @@ void main() {
     testWidgets(
       'alerts include thresholds, sensors and area actuators in ${language.name}',
       (tester) async {
+        tester.view.physicalSize = const Size(320, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -139,29 +188,28 @@ void main() {
         await tester.pumpAndSettle();
         final english = language == AppLanguage.english;
         expect(find.text('Zona de revisión'), findsOneWidget);
-        expect(
-          find.textContaining(
-            english
-                ? 'above the threshold (800 ppm)'
-                : 'por encima del umbral (800 ppm)',
-          ),
-          findsOneWidget,
-        );
-        expect(find.textContaining('review-co2: 950 ppm'), findsOneWidget);
+        for (final heading
+            in english
+                ? ['Readings', 'Thresholds', 'Sensors', 'Actuators']
+                : ['Lecturas', 'Umbrales', 'Sensores', 'Actuadores']) {
+          expect(find.text(heading), findsOneWidget);
+        }
         expect(
           find.text(
-            english ? 'Siren — On — Manual' : 'Sirena — Encendido — Manual',
+            english ? 'At or above threshold' : 'Alcanza o supera el umbral',
           ),
-          findsOneWidget,
+          findsNWidgets(2),
         );
+        expect(find.text('review-co2'), findsOneWidget);
+        expect(find.textContaining('CO₂: 950 ppm'), findsOneWidget);
+        expect(find.text(english ? 'Siren' : 'Sirena'), findsOneWidget);
+        expect(find.text(english ? 'On' : 'Encendido'), findsOneWidget);
         expect(
-          find.textContaining(
-            english
-                ? 'does not report status by device ID'
-                : 'no informa el estado por identificador',
-          ),
+          find.text(english ? 'Mode: Manual' : 'Modo: Manual'),
           findsOneWidget,
         );
+        expect(find.textContaining('review-area'), findsNothing);
+        expect(find.textContaining('—'), findsNothing);
         if (english) {
           expect(find.textContaining('Ruido:'), findsNothing);
           expect(find.textContaining('Área:'), findsNothing);

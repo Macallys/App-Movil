@@ -44,7 +44,13 @@ class ProfilePage extends ConsumerWidget {
                   style: textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(_email(context, session), style: textTheme.titleLarge),
+                Text(
+                  _email(context, session),
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.md),
                 Text(tx(context, 'Rol', 'Role'), style: textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),

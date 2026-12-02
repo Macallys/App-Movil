@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/area_setup.dart';
 import '../providers/plant_setup_providers.dart';
+import '../widgets/delete_area_button.dart';
 
 class AreaSetupPage extends ConsumerStatefulWidget {
   const AreaSetupPage({required this.areaId, super.key});
@@ -137,6 +138,8 @@ class _AreaSetupBody extends StatelessWidget {
             },
             child: Text(tr(context, 'Agregar dispositivo')),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          DeleteAreaButton(areaId: setup.id, name: setup.name),
           const SizedBox(height: AppSpacing.lg),
           Text(tr(context, 'Dispositivos'), style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),

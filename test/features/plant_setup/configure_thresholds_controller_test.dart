@@ -116,6 +116,9 @@ class _Fixed extends ConfigureThresholds {
 
 class _IdleRepository implements PlantSetupRepository {
   @override
+  Future<Result<Unit>> deleteArea({required String areaId}) async => throw UnimplementedError();
+
+  @override
   Future<Result<List<AreaSummary>>> listAreas() {
     throw UnimplementedError();
   }

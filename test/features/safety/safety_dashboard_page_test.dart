@@ -136,10 +136,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Extractor — Fallo — Automático'), findsOneWidget);
-      expect(find.text('Extractor — Apagado — Automático'), findsNothing);
-      expect(find.text('Barrera — Desplegado — Automático'), findsOneWidget);
-      expect(find.text('Barrera — Replegado — Manual'), findsOneWidget);
+      expect(find.text('Extractor: Fallo · Automático'), findsOneWidget);
+      expect(find.text('Extractor: Apagado · Automático'), findsNothing);
+      expect(find.text('Barrera: Desplegado · Automático'), findsOneWidget);
+      expect(find.text('Barrera: Replegado · Manual'), findsOneWidget);
     },
   );
 
@@ -168,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_detailText('Actuadores'), findsOneWidget);
-    expect(_detailText('Sirena — Apagado — Automático'), findsOneWidget);
+    expect(_detailText('Sirena: Apagado · Automático'), findsOneWidget);
     expect(_detailText('Alerta activa'), findsOneWidget);
     expect(_detailText('CO₂: 810 ppm'), findsOneWidget);
   });

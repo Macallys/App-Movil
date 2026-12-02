@@ -91,6 +91,13 @@ class _AppShellState extends ConsumerState<AppShell>
         appBar: AppBar(title: const Text('SafePlant')),
         body: SafeArea(child: widget.child),
         bottomNavigationBar: NavigationBar(
+          labelTextStyle: WidgetStatePropertyAll(
+            TextStyle(
+              fontSize: MediaQuery.sizeOf(context).width < 360 ? 11 : 12,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
           selectedIndex: selectedIndex,
           destinations: [
             NavigationDestination(

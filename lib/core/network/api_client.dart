@@ -185,6 +185,21 @@ class ApiClient {
     }
   }
 
+  Future<void> delete(String path) async {
+    _ensureConfigured();
+    try {
+      await _dio.delete<void>(
+        path,
+        options: Options(
+          extra: {'authenticated': true},
+          responseType: ResponseType.plain,
+        ),
+      );
+    } on DioException catch (error) {
+      throw await _asException(error);
+    }
+  }
+
   ApiJson _jsonResponse(Response<dynamic> response) {
     final data = response.data;
     if (data is! Map) {
