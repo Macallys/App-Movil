@@ -13,24 +13,73 @@ import 'package:safeplant_mobile/features/plant_setup/domain/entities/area_summa
 import 'package:safeplant_mobile/features/plant_setup/domain/repositories/plant_setup_repository.dart';
 
 void main() {
-  test('ConfigureThresholds forwards the area and both limits', () async {
+  test(
+    'ConfigureThresholds forwards whole limits inside the server range',
+    () async {
+      final repository = _Repository(
+        const Success(
+          AreaThresholds(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85),
+        ),
+      );
+
+      final result = await ConfigureThresholds(repository)
+          .call(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85);
+
+      expect(repository.areaId, 'area-1');
+      expect(repository.co2LimitPpm, 800);
+      expect(repository.noiseLimitDb, 85);
+      final saved = (result as Success<AreaThresholds>).value;
+      expect(saved.co2LimitPpm, 800);
+      expect(saved.noiseLimitDb, 85);
+    },
+  );
+
+  test('ConfigureThresholds rejects a decimal before the repository', () async {
     final repository = _Repository(
       const Success(
-        AreaThresholds(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85.5),
+        AreaThresholds(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85),
       ),
     );
 
     final result = await ConfigureThresholds(repository)
         .call(areaId: 'area-1', co2LimitPpm: 800, noiseLimitDb: 85.5);
 
-    expect(repository.areaId, 'area-1');
-    expect(repository.co2LimitPpm, 800);
-    expect(repository.noiseLimitDb, 85.5);
-    expect(repository.noiseLimitDb, isNot(85));
-    final saved = (result as Success<AreaThresholds>).value;
-    expect(saved.co2LimitPpm, 800);
-    expect(saved.noiseLimitDb, 85.5);
+    expect(repository.areaId, isNull);
+    expect(result, isA<FailureResult<AreaThresholds>>());
+    expect(
+      (result as FailureResult<AreaThresholds>).failure,
+      isA<ValidationFailure>(),
+    );
   });
+
+  test(
+    'ConfigureThresholds rejects negatives, zero and values past the maximum',
+    () async {
+      final repository = _Repository(
+        const Success(
+          AreaThresholds(areaId: 'area-1', co2LimitPpm: 1, noiseLimitDb: 1),
+        ),
+      );
+      final useCase = ConfigureThresholds(repository);
+
+      for (final sample in <(num, num)>[
+        (-1, 70),
+        (0, 70),
+        (50001, 70),
+        (800, -5),
+        (800, 0),
+        (800, 141),
+      ]) {
+        final result = await useCase.call(
+          areaId: 'area-1',
+          co2LimitPpm: sample.$1,
+          noiseLimitDb: sample.$2,
+        );
+        expect(result, isA<FailureResult<AreaThresholds>>());
+      }
+      expect(repository.areaId, isNull);
+    },
+  );
 
   test('ConfigureThresholds propagates ValidationFailure', () async {
     final repository = _Repository(const FailureResult(ValidationFailure()));

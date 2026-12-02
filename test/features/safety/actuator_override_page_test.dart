@@ -79,9 +79,7 @@ void main() {
   });
 
   testWidgets('confirmation happens before the request', (tester) async {
-    final repository = _Repository([
-      Future.value(const Success(Unit())),
-    ]);
+    final repository = _Repository([Future.value(const Success(Unit()))]);
     await _pump(
       tester,
       _actuator(ActuatorType.extractor, ActuatorRunState.on),
@@ -132,7 +130,12 @@ void main() {
 
     expect(find.text('Estado actual: Apagado'), findsOneWidget);
     expect(find.text('Modo: Anulado'), findsOneWidget);
-    expect(find.text('Comando aplicado correctamente.'), findsOneWidget);
+    expect(
+      find.text(
+        'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Estado actual: Encendido'), findsNothing);
   });
 

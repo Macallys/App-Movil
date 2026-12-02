@@ -36,20 +36,27 @@ class _DeviceInventoryPageState extends ConsumerState<DeviceInventoryPage> {
         icon: Icons.devices_outlined,
         message: 'No hay dispositivos registrados.',
       ),
-      DeviceInventoryNetworkError() => const _InventoryMessage(
+      DeviceInventoryNetworkError() => _InventoryMessage(
         'No se pudo conectar con el servidor.',
+        onRetry: _reload,
       ),
-      DeviceInventoryNotFound() => const _InventoryMessage(
+      DeviceInventoryNotFound() => _InventoryMessage(
         'El inventario no se encuentra disponible.',
+        onRetry: _reload,
       ),
-      DeviceInventoryFailure() => const _InventoryMessage(
+      DeviceInventoryFailure() => _InventoryMessage(
         'No se pudo completar la solicitud.',
+        onRetry: _reload,
       ),
       DeviceInventoryData() => _InventoryList(
         state: state,
         onRevoke: (device) => _confirmRevoke(device),
       ),
     };
+  }
+
+  Future<void> _reload() {
+    return ref.read(deviceInventoryControllerProvider.notifier).loadDevices();
   }
 
   Future<void> _confirmRevoke(Device device) async {
@@ -91,14 +98,20 @@ class _DeviceInventoryPageState extends ConsumerState<DeviceInventoryPage> {
 }
 
 class _InventoryMessage extends StatelessWidget {
-  const _InventoryMessage(this.message);
+  const _InventoryMessage(this.message, {required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SafePlantStatusView(icon: Icons.error_outline, message: message),
+      child: SafePlantStatusView(
+        icon: Icons.error_outline,
+        message: message,
+        actionLabel: 'Reintentar',
+        onAction: onRetry,
+      ),
     );
   }
 }

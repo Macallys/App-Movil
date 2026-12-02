@@ -1,5 +1,6 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../../domain/entities/area_setup.dart';
 import '../../domain/entities/device.dart';
 import '../../domain/entities/device_association.dart';
@@ -53,9 +54,13 @@ class RegisterDevice {
     required DeviceKind kind,
     void Function(RegisterDevicePhase phase)? onPhase,
   }) async {
+    final parsedId = FieldRules.normalizeDeviceId(deviceId);
+    if (parsedId == null) {
+      return const RegisterDeviceIssueFailed(ValidationFailure());
+    }
     onPhase?.call(RegisterDevicePhase.issuing);
     final issued = await _repository.issueDevice(
-      deviceId: deviceId,
+      deviceId: parsedId,
       areaId: areaId,
       kind: kind,
     );
@@ -66,7 +71,7 @@ class RegisterDevice {
     onPhase?.call(RegisterDevicePhase.associating);
     final associated = await associate(
       areaId: areaId,
-      deviceId: deviceId,
+      deviceId: parsedId,
       kind: kind,
     );
     return switch (associated) {
@@ -88,9 +93,13 @@ class RegisterDevice {
     required String deviceId,
     required DeviceKind kind,
   }) {
+    final parsedId = FieldRules.normalizeDeviceId(deviceId);
+    if (parsedId == null) {
+      return Future.value(const FailureResult(ValidationFailure()));
+    }
     return _repository.associateDeviceToArea(
       areaId: areaId,
-      deviceId: deviceId,
+      deviceId: parsedId,
       kind: kind,
     );
   }

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../../../../app/router/route_names.dart';
 import '../providers/plant_setup_providers.dart';
 
@@ -29,6 +31,10 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
+      revealFirstFormError(_formKey);
+      return;
+    }
+    if (ref.read(industrialAreaControllerProvider) is CreateAreaLoading) {
       return;
     }
     await ref
@@ -53,7 +59,8 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
     };
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: formScrollPadding(context),
       child: created == null
           ? Form(
               key: _formKey,
@@ -69,28 +76,24 @@ class _CreateAreaPageState extends ConsumerState<CreateAreaPage> {
                     controller: _nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nombre del área',
+                      helperText: 'Hasta 120 caracteres',
                     ),
                     textInputAction: TextInputAction.next,
+                    textCapitalization: TextCapitalization.sentences,
                     enabled: !loading,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'El nombre es obligatorio';
-                      }
-                      return null;
-                    },
+                    validator: FieldRules.areaName,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(labelText: 'Ubicación'),
+                    decoration: const InputDecoration(
+                      labelText: 'Ubicación',
+                      helperText: 'Hasta 200 caracteres',
+                    ),
                     textInputAction: TextInputAction.done,
+                    textCapitalization: TextCapitalization.sentences,
                     enabled: !loading,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'La ubicación es obligatoria';
-                      }
-                      return null;
-                    },
+                    validator: FieldRules.areaLocation,
                   ),
                   if (message != null) ...[
                     const SizedBox(height: AppSpacing.md),

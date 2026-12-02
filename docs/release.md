@@ -11,12 +11,12 @@ No contiene contraseñas, tokens ni la URL real del servidor.
 
 ## Versión
 
-`pubspec.yaml` declara `0.2.0+2`. Esta entrega incorpora el acceso a un área existente para configurar sus umbrales.
+`pubspec.yaml` declara `0.2.1+3`. Esta entrega incorpora validaciones de formularios y mejoras visuales conservando la paleta de SafePlant.
 
 Flutter la traduce así:
 
-- `versionName` = `0.2.0`
-- `versionCode` = `2`
+- `versionName` = `0.2.1`
+- `versionCode` = `3`
 
 Gradle usa `flutter.versionName` y `flutter.versionCode`. No hay otra versión escrita en el manifiesto.
 

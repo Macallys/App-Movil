@@ -30,6 +30,35 @@ void main() {
     expect(repository.password, 'new-secret');
     expect(result, isA<Success<Unit>>());
   });
+
+  test('ResetCredentials keeps internal password spaces and skips an empty password', () async {
+    final repository = _RecordingRepository();
+    final useCase = ResetCredentials(repository);
+
+    final kept = await useCase.call(
+      token: ' recovery-token ',
+      password: ' secret ',
+    );
+    expect(repository.token, 'recovery-token');
+    expect(repository.password, ' secret ');
+    expect(kept, isA<Success<Unit>>());
+
+    final rejected = await useCase.call(token: 'recovery-token', password: '');
+    expect(rejected, isA<FailureResult<Unit>>());
+  });
+
+  test(
+    'RequestCredentialRecovery rejects an address without a domain',
+    () async {
+      final repository = _RecordingRepository();
+
+      final result = await RequestCredentialRecovery(repository)
+          .call(email: 'supervisor');
+
+      expect(repository.email, isNull);
+      expect(result, isA<FailureResult<Unit>>());
+    },
+  );
 }
 
 class _RecordingRepository implements SessionRepository {

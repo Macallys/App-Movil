@@ -94,10 +94,20 @@ class ActuatorOverridePage extends ConsumerWidget {
       builder: (context) {
         return AlertDialog(
           title: const Text('Confirmar control manual'),
-          content: Text(
-            'Se enviará el comando ${command.label} '
-            '${_actuatorPhrase(target.actuator.type)} '
-            'del área ${target.areaName}.',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Se enviará el comando ${command.label} '
+                '${_actuatorPhrase(target.actuator.type)} '
+                'del área ${target.areaName}.',
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Text(
+                'Esto solo registra la orden. No confirma que el equipo ya se haya movido.',
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -143,7 +153,7 @@ class _Feedback extends StatelessWidget {
       ActuatorOverrideValidationError() =>
         'Ese comando no es válido para este actuador.',
       ActuatorOverrideFailure() => 'No se pudo completar la solicitud.',
-      ActuatorOverrideSuccess() => 'Comando aplicado correctamente.',
+      ActuatorOverrideSuccess() => 'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
       _ => null,
     };
     if (message == null) {

@@ -52,7 +52,95 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(useCase.calls, 0);
-    expect(find.text('Los valores ingresados no son válidos.'), findsOneWidget);
+    expect(
+      find.text('Ingresa un número entero, sin decimales.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('negative, zero and out of range limits stay on the form', (
+    tester,
+  ) async {
+    final useCase = _Counting(
+      const Success(
+        AreaThresholds(areaId: 'area-1', co2LimitPpm: 1, noiseLimitDb: 1),
+      ),
+    );
+    await _pump(
+      tester,
+      useCase,
+      const ConfigureThresholdsPage(
+        areaId: 'area-1',
+        co2LimitPpm: 1320,
+        noiseLimitDb: 70,
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '-12');
+    await tester.enterText(find.byType(TextFormField).at(1), '0');
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+
+    expect(useCase.calls, 0);
+    expect(find.text('No se aceptan valores negativos.'), findsOneWidget);
+    expect(find.text('El mínimo permitido es 1 dB.'), findsOneWidget);
+    expect(_text(tester, 0), '-12');
+    expect(_text(tester, 1), '0');
+  });
+
+  testWidgets('pasted text and a huge number do not call the endpoint', (
+    tester,
+  ) async {
+    final useCase = _Counting(const FailureResult(UnknownFailure()));
+    await _pump(
+      tester,
+      useCase,
+      const ConfigureThresholdsPage(areaId: 'area-1'),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '800 ppm');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      '999999999999999999999',
+    );
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+
+    expect(useCase.calls, 0);
+    expect(
+      find.text('Ingresa un número entero, sin decimales.'),
+      findsOneWidget,
+    );
+    expect(find.text('El máximo permitido es 140 dB.'), findsOneWidget);
+  });
+
+  testWidgets('the minimum and maximum whole limits are submitted', (
+    tester,
+  ) async {
+    final useCase = _Counting(
+      const Success(
+        AreaThresholds(areaId: 'area-1', co2LimitPpm: 50000, noiseLimitDb: 140),
+      ),
+    );
+    await _pump(
+      tester,
+      useCase,
+      const ConfigureThresholdsPage(
+        areaId: 'area-1',
+        co2LimitPpm: 1,
+        noiseLimitDb: 1,
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '50000');
+    await tester.enterText(find.byType(TextFormField).at(1), '140');
+    await tester.tap(find.text('Guardar configuración'));
+    await tester.pumpAndSettle();
+
+    expect(useCase.calls, 1);
+    expect(useCase.co2LimitPpm, 50000);
+    expect(useCase.noiseLimitDb, 140);
+    expect(find.text('Configuración guardada'), findsOneWidget);
   });
 
   testWidgets('integer values are submitted', (tester) async {
@@ -137,6 +225,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Los valores ingresados no son válidos.'), findsOneWidget);
+    expect(_text(tester, 0), '800');
+    expect(_text(tester, 1), '70');
   });
 }
 

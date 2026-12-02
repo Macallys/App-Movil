@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../../domain/entities/area_setup.dart';
 import '../../domain/entities/device_association.dart';
 import '../providers/plant_setup_providers.dart';
@@ -36,6 +38,7 @@ class _RegisterDevicePageState extends ConsumerState<RegisterDevicePage> {
     setState(() => _submitted = true);
     final valid = _formKey.currentState?.validate() == true;
     if (!valid || _kind == null) {
+      revealFirstFormError(_formKey);
       return;
     }
     await ref
@@ -148,7 +151,8 @@ class _RegisterDeviceForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final errorColor = AppColors.red;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: formScrollPadding(context),
       child: Form(
         key: formKey,
         child: Column(
@@ -165,15 +169,14 @@ class _RegisterDeviceForm extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: deviceIdController,
-              decoration: const InputDecoration(labelText: 'Identificador'),
+              decoration: const InputDecoration(
+                labelText: 'Identificador',
+                helperText: 'Hasta 64 caracteres. Se conservan tal como están.',
+                helperMaxLines: 2,
+              ),
               textInputAction: TextInputAction.done,
               enabled: !busy,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'El identificador es obligatorio';
-                }
-                return null;
-              },
+              validator: FieldRules.deviceId,
             ),
             const SizedBox(height: AppSpacing.md),
             Text('Tipo', style: Theme.of(context).textTheme.titleMedium),
@@ -326,9 +329,9 @@ class _SecretOncePanel extends StatelessWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: secret));
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Secreto copiado')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Secreto copiado')));
             }
           },
           child: const Text('Copiar secreto'),

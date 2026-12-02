@@ -1,5 +1,6 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/repositories/session_repository.dart';
 
@@ -12,7 +13,14 @@ class SignIn {
     required String email,
     required String password,
   }) async {
-    final result = await _repository.signIn(email: email, password: password);
+    final normalizedEmail = FieldRules.normalizeEmail(email);
+    if (FieldRules.email(email) != null || password.isEmpty) {
+      return const FailureResult(ValidationFailure());
+    }
+    final result = await _repository.signIn(
+      email: normalizedEmail,
+      password: password,
+    );
     if (result case Success(:final value)
         when value.role == UserRole.supervisor) {
       try {

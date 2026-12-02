@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_radius.dart';
+import 'app_spacing.dart';
 import 'app_typography.dart';
 
 /// Light theme assembled from the SAFEPLANT style guide.
@@ -105,6 +106,12 @@ abstract final class AppTheme {
         fillColor: AppColors.white,
         hintStyle: const TextStyle(color: AppColors.slate),
         labelStyle: const TextStyle(color: AppColors.navy),
+        errorStyle: const TextStyle(color: AppColors.red),
+        errorMaxLines: 3,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: const BorderSide(color: AppColors.lightBlue),
@@ -144,6 +151,11 @@ abstract final class AppTheme {
             color: selected ? AppColors.navy : AppColors.slate,
           );
         }),
+      ),
+      listTileTheme: const ListTileThemeData(
+        minTileHeight: 56,
+        iconColor: AppColors.navy,
+        textColor: AppColors.navy,
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {

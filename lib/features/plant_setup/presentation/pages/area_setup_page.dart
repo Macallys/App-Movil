@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/area_setup.dart';
 import '../providers/plant_setup_providers.dart';
@@ -62,9 +63,12 @@ class _AreaSetupBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return ListView(
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Text(setup.name, style: textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.sm),
         Text(setup.location, style: textTheme.bodyLarge),
@@ -85,10 +89,24 @@ class _AreaSetupBody extends StatelessWidget {
         Text('Límite de CO₂', style: textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Text(_co2(setup.co2LimitPpm)),
+        if (setup.co2LimitPpm != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Rango permitido: 1 a 50000 ppm',
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.slate),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         Text('Límite de ruido', style: textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         Text(_noise(setup.noiseLimitDb)),
+        if (setup.noiseLimitDb != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Rango permitido: 1 a 140 dB',
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.slate),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
           onPressed: () {
@@ -121,7 +139,8 @@ class _AreaSetupBody extends StatelessWidget {
               child: Text('${device.deviceId} · ${_kindLabel(device.kind)}'),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 

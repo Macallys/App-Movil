@@ -62,6 +62,12 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(area.name, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Área consultada',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.slate),
+            ),
             if (area.highlighted) ...[
               const SizedBox(height: AppSpacing.sm),
               Text('Destacada', style: TextStyle(color: scheme.primary)),
@@ -80,8 +86,8 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
                 Icon(
                   area.alertActive
                       ? Icons.campaign_outlined
-                      : Icons.campaign_outlined,
-                  color: area.alertActive ? AppColors.red : AppColors.slate,
+                      : Icons.check_circle_outline,
+                  color: area.alertActive ? AppColors.red : AppColors.green,
                   size: 20,
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -120,7 +126,14 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
-            _LatestReadingsBody(state: readings),
+            _LatestReadingsBody(
+              state: readings,
+              onRetry: () {
+                ref
+                    .read(latestReadingsControllerProvider.notifier)
+                    .load(area.areaId, refresh: true);
+              },
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Exposición reciente',
@@ -200,15 +213,20 @@ class _SafetyAreaDetailPageState extends ConsumerState<SafetyAreaDetailPage> {
       ];
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Comando aplicado correctamente.')),
+      const SnackBar(
+        content: Text(
+          'El servidor aceptó el comando. El movimiento se confirma cuando el dispositivo responde.',
+        ),
+      ),
     );
   }
 }
 
 class _LatestReadingsBody extends StatelessWidget {
-  const _LatestReadingsBody({required this.state});
+  const _LatestReadingsBody({required this.state, required this.onRetry});
 
   final LatestReadingsState state;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -223,11 +241,13 @@ class _LatestReadingsBody extends StatelessWidget {
       LatestReadingsNotFound() => const Text(
         'El área ya no se encuentra disponible.',
       ),
-      LatestReadingsNetworkError() => const Text(
-        'No se pudo obtener las lecturas recientes.',
+      LatestReadingsNetworkError() => _ReadingsProblem(
+        message: 'No se pudo obtener las lecturas recientes.',
+        onRetry: onRetry,
       ),
-      LatestReadingsFailure() => const Text(
-        'No se pudo completar la solicitud.',
+      LatestReadingsFailure() => _ReadingsProblem(
+        message: 'No se pudo completar la solicitud.',
+        onRetry: onRetry,
       ),
       LatestReadingsData(:final readings) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,6 +273,7 @@ class _CarbonDioxideCard extends StatelessWidget {
     final value = reading;
     return _ReadingCard(
       title: 'CO₂',
+      icon: Icons.cloud_outlined,
       value: value == null ? null : measureLabel(value.ppm, 'ppm'),
       deviceId: value?.deviceId,
       recordedAt: value?.recordedAt,
@@ -270,6 +291,7 @@ class _NoiseCard extends StatelessWidget {
     final value = reading;
     return _ReadingCard(
       title: 'Ruido',
+      icon: Icons.graphic_eq,
       value: value == null ? null : measureLabel(value.db, 'dB'),
       deviceId: value?.deviceId,
       recordedAt: value?.recordedAt,
@@ -287,6 +309,7 @@ class _PresenceCard extends StatelessWidget {
     final value = reading;
     return _ReadingCard(
       title: 'Presencia',
+      icon: Icons.person_outline,
       value: value == null ? null : presenceLabel(value.state),
       deviceId: value?.deviceId,
       recordedAt: value?.recordedAt,
@@ -297,12 +320,14 @@ class _PresenceCard extends StatelessWidget {
 class _ReadingCard extends StatelessWidget {
   const _ReadingCard({
     required this.title,
+    required this.icon,
     required this.value,
     required this.deviceId,
     required this.recordedAt,
   });
 
   final String title;
+  final IconData icon;
   final String? value;
   final String? deviceId;
   final DateTime? recordedAt;
@@ -315,7 +340,13 @@ class _ReadingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleSmall),
+            Row(
+              children: [
+                Icon(icon, color: AppColors.navy),
+                const SizedBox(width: AppSpacing.sm),
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ],
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(value ?? 'Sin lectura reciente'),
             if (deviceId != null) ...[
@@ -329,6 +360,32 @@ class _ReadingCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ReadingsProblem extends StatelessWidget {
+  const _ReadingsProblem({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.red),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+      ],
     );
   }
 }

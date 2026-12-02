@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../providers/session_providers.dart';
 
 class RecoveryPage extends ConsumerStatefulWidget {
@@ -27,6 +29,10 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
+      revealFirstFormError(_formKey);
+      return;
+    }
+    if (ref.read(recoveryRequestControllerProvider) is RecoveryLoading) {
       return;
     }
     await ref
@@ -51,7 +57,7 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
       appBar: AppBar(title: const Text('Recuperar acceso')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: formScrollPadding(context),
           child: Form(
             key: _formKey,
             child: Column(
@@ -59,15 +65,13 @@ class _RecoveryPageState extends ConsumerState<RecoveryPage> {
               children: [
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'Correo'),
+                  decoration: const InputDecoration(
+                    labelText: 'Correo',
+                    helperText: 'Se ignoran los espacios al inicio y al final.',
+                  ),
                   keyboardType: TextInputType.emailAddress,
                   enabled: !loading,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'El correo es obligatorio';
-                    }
-                    return null;
-                  },
+                  validator: FieldRules.email,
                 ),
                 if (message != null) ...[
                   const SizedBox(height: AppSpacing.md),

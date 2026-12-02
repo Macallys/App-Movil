@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../providers/session_providers.dart';
 
 class SignInPage extends ConsumerStatefulWidget {
@@ -31,6 +33,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
+      revealFirstFormError(_formKey);
       return;
     }
     if (ref.read(sessionControllerProvider) is SessionLoading) {
@@ -66,9 +69,11 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xl,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl + MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: Form(
               key: _formKey,
@@ -114,12 +119,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             autofillHints: const [AutofillHints.email],
                             textInputAction: TextInputAction.next,
                             enabled: !loading,
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'El correo es obligatorio';
-                              }
-                              return null;
-                            },
+                            validator: FieldRules.email,
                           ),
                           const SizedBox(height: AppSpacing.md),
                           TextFormField(
@@ -148,12 +148,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             obscureText: _obscurePassword,
                             autofillHints: const [AutofillHints.password],
                             enabled: !loading,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'La contraseña es obligatoria';
-                              }
-                              return null;
-                            },
+                            validator: FieldRules.requiredPassword,
                           ),
                           if (message != null) ...[
                             const SizedBox(height: AppSpacing.md),

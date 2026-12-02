@@ -24,6 +24,29 @@ void main() {
     },
   );
 
+  test('SignIn trims the email and keeps password spaces', () async {
+    final repository = _RecordingRepository();
+    final useCase = SignIn(repository);
+
+    await useCase.call(
+      email: '  Supervisor@Plant.test  ',
+      password: ' secret ',
+    );
+
+    expect(repository.email, 'supervisor@plant.test');
+    expect(repository.password, ' secret ');
+  });
+
+  test('SignIn does not call the repository without a password', () async {
+    final repository = _RecordingRepository();
+
+    final result = await SignIn(repository)
+        .call(email: 'supervisor@plant.test', password: '');
+
+    expect(repository.email, isNull);
+    expect(result, isA<FailureResult<Session>>());
+  });
+
   test('SignIn does not persist PlantManager', () async {
     final repository = _RecordingRepository(role: UserRole.plantManager);
     final useCase = SignIn(repository);

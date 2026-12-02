@@ -37,6 +37,26 @@ void main() {
     );
   });
 
+  test(
+    'CreateArea does not call the repository for a blank or oversized name',
+    () async {
+      final repository = _Repository(
+        createResult: const Success(
+          IndustrialArea(id: 'area-1', name: 'Horno', location: 'Nave 1'),
+        ),
+      );
+
+      final blank = await CreateArea(repository)
+          .call(name: '   ', location: 'Nave 1');
+      final huge = await CreateArea(repository)
+          .call(name: 'a' * 121, location: 'Nave 1');
+
+      expect(blank, isA<FailureResult<IndustrialArea>>());
+      expect(huge, isA<FailureResult<IndustrialArea>>());
+      expect(repository.createdName, isNull);
+    },
+  );
+
   test('CreateArea propagates ConflictFailure', () async {
     final repository = _Repository(
       createResult: const FailureResult(ConflictFailure()),
@@ -59,11 +79,8 @@ void main() {
       ),
     );
 
-    final result = await UpdateArea(repository).call(
-      areaId: 'area-1',
-      name: 'Horno 2',
-      location: 'Nave B',
-    );
+    final result = await UpdateArea(repository)
+        .call(areaId: 'area-1', name: 'Horno 2', location: 'Nave B');
 
     expect(repository.updatedAreaId, 'area-1');
     expect(repository.updatedName, 'Horno 2');
@@ -157,7 +174,6 @@ class _Repository implements PlantSetupRepository {
     updatedLocation = location;
     return updateResult!;
   }
-
 
   @override
   Future<Result<AreaSetup>> getAreaSetup({required String areaId}) async {

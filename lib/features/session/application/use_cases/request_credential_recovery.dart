@@ -1,4 +1,6 @@
+import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../../domain/repositories/session_repository.dart';
 
 class RequestCredentialRecovery {
@@ -7,6 +9,11 @@ class RequestCredentialRecovery {
   final SessionRepository _repository;
 
   Future<Result<Unit>> call({required String email}) {
-    return _repository.requestCredentialRecovery(email: email);
+    if (FieldRules.email(email) != null) {
+      return Future.value(const FailureResult(ValidationFailure()));
+    }
+    return _repository.requestCredentialRecovery(
+      email: FieldRules.normalizeEmail(email),
+    );
   }
 }

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../domain/entities/area_thresholds.dart';
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
+import '../../domain/entities/area_thresholds.dart';
 import '../providers/plant_setup_providers.dart';
 
 class ConfigureThresholdsPage extends ConsumerStatefulWidget {
@@ -30,6 +32,7 @@ class _ConfigureThresholdsPageState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _co2Controller;
   late final TextEditingController _noiseController;
+  var _showErrors = false;
 
   @override
   void initState() {
@@ -48,12 +51,20 @@ class _ConfigureThresholdsPageState
   }
 
   Future<void> _submit() async {
-    if (_formKey.currentState?.validate() != true) {
+    final valid = _formKey.currentState?.validate() == true;
+    if (!valid) {
+      setState(() => _showErrors = true);
+      revealFirstFormError(_formKey);
       return;
     }
-    final co2 = _parseLimit(_co2Controller.text);
-    final noise = _parseLimit(_noiseController.text);
+    if (ref.read(configureThresholdsControllerProvider)
+        is ConfigureThresholdsLoading) {
+      return;
+    }
+    final co2 = FieldRules.parseCo2(_co2Controller.text);
+    final noise = FieldRules.parseNoise(_noiseController.text);
     if (co2 == null || noise == null) {
+      setState(() => _showErrors = true);
       return;
     }
     await ref
@@ -88,9 +99,13 @@ class _ConfigureThresholdsPageState
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: formScrollPadding(context),
       child: Form(
         key: _formKey,
+        autovalidateMode: _showErrors
+            ? AutovalidateMode.always
+            : AutovalidateMode.disabled,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -98,37 +113,44 @@ class _ConfigureThresholdsPageState
               'Configurar umbrales',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Estos límites deciden cuándo hay exceso de gas o de ruido.',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.slate),
+            ),
             const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _co2Controller,
               decoration: const InputDecoration(
-                labelText: 'Límite de CO₂ (ppm)',
+                labelText: 'Límite de CO₂',
+                suffixText: 'ppm',
+                helperText: 'Entero de 1 a 50000 ppm. El cero no es válido.',
+                helperMaxLines: 2,
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: false,
-                signed: false,
-              ),
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.next,
               enabled: !loading,
-              validator: _validateCo2,
+              validator: FieldRules.co2Limit,
             ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _noiseController,
               decoration: const InputDecoration(
-                labelText: 'Límite de ruido (dB)',
+                labelText: 'Límite de ruido',
+                suffixText: 'dB',
+                helperText: 'Entero de 1 a 140 dB. El cero no es válido.',
+                helperMaxLines: 2,
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: false,
-                signed: false,
-              ),
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
               enabled: !loading,
-              validator: _validateNoise,
+              onFieldSubmitted: loading ? null : (_) => _submit(),
+              validator: FieldRules.noiseLimit,
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(message, style: const TextStyle(color: AppColors.red)),
+              _FormBanner(message: message),
             ],
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
@@ -140,6 +162,26 @@ class _ConfigureThresholdsPageState
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FormBanner extends StatelessWidget {
+  const _FormBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.error_outline, color: AppColors.red),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(message, style: const TextStyle(color: AppColors.red)),
+        ),
+      ],
     );
   }
 }
@@ -176,43 +218,8 @@ String _initial(num? value) {
   if (value == null) {
     return '';
   }
-  return value.toString();
-}
-
-String? _validateCo2(String? value) {
-  return _validateIntegerLimit(value, min: 1, max: 50000);
-}
-
-String? _validateNoise(String? value) {
-  return _validateIntegerLimit(value, min: 1, max: 140);
-}
-
-String? _validateIntegerLimit(String? value, {required int min, required int max}) {
-  final raw = value?.trim() ?? '';
-  if (raw.isEmpty) {
-    return 'El valor es obligatorio';
+  if (value != value.roundToDouble()) {
+    return value.toString();
   }
-  final parsed = _parseLimit(raw);
-  if (parsed == null) {
-    return 'Los valores ingresados no son válidos.';
-  }
-  if (parsed < min || parsed > max) {
-    return 'Los valores ingresados no son válidos.';
-  }
-  return null;
-}
-
-int? _parseLimit(String raw) {
-  final trimmed = raw.trim();
-  if (trimmed.isEmpty) {
-    return null;
-  }
-  final normalized = trimmed.contains(',') && !trimmed.contains('.')
-      ? trimmed.replaceAll(',', '.')
-      : trimmed;
-  final value = num.tryParse(normalized);
-  if (value == null || value != value.roundToDouble()) {
-    return null;
-  }
-  return value.toInt();
+  return value.round().toString();
 }

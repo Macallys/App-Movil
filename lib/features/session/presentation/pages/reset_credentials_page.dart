@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/shared/widgets/form_layout.dart';
 import '../../../../core/shared/widgets/safeplant_button_progress.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validation/field_rules.dart';
 import '../providers/session_providers.dart';
 
 class ResetCredentialsPage extends ConsumerStatefulWidget {
@@ -34,6 +36,11 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
+      revealFirstFormError(_formKey);
+      return;
+    }
+    if (ref.read(resetCredentialsControllerProvider)
+        is ResetCredentialsLoading) {
       return;
     }
     await ref
@@ -66,7 +73,7 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
       appBar: AppBar(title: const Text('Restablecer contraseña')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: formScrollPadding(context),
           child: Form(
             key: _formKey,
             child: Column(
@@ -78,18 +85,15 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                     labelText: 'Código de recuperación',
                   ),
                   enabled: !loading && !completed,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'El código es obligatorio';
-                    }
-                    return null;
-                  },
+                  validator: FieldRules.recoveryCode,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _passwordController,
                   decoration: InputDecoration(
                     labelText: 'Nueva contraseña',
+                    helperText: 'Se guarda tal como la escribes, incluidos los espacios.',
+                    helperMaxLines: 2,
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword
                           ? 'Mostrar contraseña'
@@ -110,12 +114,7 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                   ),
                   obscureText: _obscurePassword,
                   enabled: !loading && !completed,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'La contraseña es obligatoria';
-                    }
-                    return null;
-                  },
+                  validator: FieldRules.requiredPassword,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
@@ -142,15 +141,10 @@ class _ResetCredentialsPageState extends ConsumerState<ResetCredentialsPage> {
                   ),
                   obscureText: _obscureConfirm,
                   enabled: !loading && !completed,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Confirma la contraseña';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Las contraseñas no coinciden';
-                    }
-                    return null;
-                  },
+                  validator: (value) => FieldRules.confirmPassword(
+                    value,
+                    _passwordController.text,
+                  ),
                 ),
                 if (message != null) ...[
                   const SizedBox(height: AppSpacing.md),

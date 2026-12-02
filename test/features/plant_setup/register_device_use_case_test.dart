@@ -39,6 +39,22 @@ void main() {
     expect(repository.associateCalls, 1);
   });
 
+  test(
+    'RegisterDevice does not issue an identifier longer than 64 characters',
+    () async {
+      final repository = _Repository(
+        issueResult: Success(IssuedDevice(device: device, secret: 'sec-1')),
+        associationResult: const Success(association),
+      );
+
+      final result = await RegisterDevice(repository)
+          .call(deviceId: 'd' * 65, areaId: 'area-1', kind: DeviceKind.sensor);
+
+      expect(result, isA<RegisterDeviceIssueFailed>());
+      expect(repository.issueCalls, 0);
+    },
+  );
+
   test('issue failure does not associate', () async {
     final repository = _Repository(
       issueResult: const FailureResult(ConflictFailure()),
